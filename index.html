@@ -104,7 +104,7 @@ td.a{color:var(--acc);font-weight:700}
 <section class="w ads" id="secA" style="padding-bottom:48px">
 <h2>Desglose por anuncio</h2>
 <p class="sub" id="adsub">Cada campaña con sus anuncios, en el rango y los filtros elegidos. El gasto es de Meta; leads, agendas, asistencias y ventas salen de las hojas.</p>
-<div class="scroll fix"><table id="adt"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Carencias</th><th>Ingreso</th><th>ROAS</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll fix"><table id="adt"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Coste por venta</th><th>Carencias</th><th>Ingreso</th><th>ROAS</th></tr></thead><tbody></tbody></table></div>
 </section>
 <script>
 const SHEET='1jgd6AYupXYNu0UoykB9DirFP26OFS4bGpQ80sGZ3jtE',SRV='Google Sheets';
@@ -202,7 +202,7 @@ function render(){
  const day=(k)=>days.map((d)=>byDay[d][k]);
  const cum=(fn)=>{const t=z();return days.map((d)=>{for(const k in t)t[k]+=byDay[d][k];return fn(t)})};
  const K=[['Inversión',eur(T.g),day('g'),'#f472b6'],['Leads',n(T.l),day('l'),'#34d399'],['Agenda',n(T.a),day('a'),'#fb923c'],['Asistencia',n(T.s),day('s'),'#fb923c'],
- ['Ventas directas',n(T.v),day('v'),'var(--acc)',1],['Carencias',n(T.c),day('c'),'#fbbf24',1],
+ ['Ventas directas',n(T.v),day('v'),'var(--acc)',1],['Coste por venta',eur(q(T.g,T.v)),cum((t)=>q(t.g,t.v)),'#f472b6',1],['Carencias',n(T.c),day('c'),'#fbbf24',1],
  ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6'],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6'],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c'],
  ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1],['ROAS',x(q(I,T.g)),cum((t)=>q(ing(t),t.g)),'#a78bfa',1]];
  $('kpis').innerHTML=K.map(([l,v,s,col,a])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+spark(s,col)+'</div>').join('');
@@ -217,15 +217,15 @@ function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0
  document.querySelector('#st tbody').innerHTML=SEG.map((nm,i)=>{const c=C[i];if(only&&!only.has(i))return '';if(!c.t.g&&!c.t.f)return '';const keys=Object.keys(c.ads).filter((k)=>k&&live).sort((p,o)=>c.ads[o].g-c.ads[p].g);const names={};keys.forEach((k)=>{const x=ADN[k]?ADN[k].n:k;names[x]=(names[x]||0)+1});
   return '<tr class="cmp"><td>'+e(nm)+badge(nm)+'<small>total de la campaña</small></td>'+cells(c.t)+'</tr>'+keys.map((k)=>{const a=ADN[k]||{n:k,s:''};const nmh=LINK[k]?'<a href="'+LINK[k]+'" target="_blank" rel="noopener">'+e(a.n)+' ↗</a>':e(a.n);return '<tr><td>'+nmh+(names[a.n]>1?'<small>conjunto: '+e(a.s)+'</small>':'')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('')+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>';return T}
 function renderAds(d1,d2,keep){const tb=document.querySelector('#adt tbody');
- if(SRC!=='live'){tb.innerHTML='<tr><td colspan="12">El desglose por anuncio se ve cuando la página lee el sheet en vivo.</td></tr>';return}
+ if(SRC!=='live'){tb.innerHTML='<tr><td colspan="13">El desglose por anuncio se ve cuando la página lee el sheet en vivo.</td></tr>';return}
  const C={};ROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||!keep(r)||r[1]<0)return;const c=C[r[1]]||(C[r[1]]={t:z(),ads:{}});const k=r[9]||'';const a=c.ads[k]||(c.ads[k]=z());['g','l','a','s','v','c'].forEach((kk,j)=>{a[kk]+=r[3+j];c.t[kk]+=r[3+j]})});
- const cells=(t)=>{const f=ing(t);return '<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.a)+'</td><td>'+eur(q(t.g,t.a))+'</td><td>'+n(t.s)+'</td><td>'+eur(q(t.g,t.s))+'</td><td class="a">'+n(t.v)+'</td><td>'+n(t.c)+'</td><td>'+eur0(f)+'</td><td class="a">'+x(q(f,t.g))+'</td>'};
+ const cells=(t)=>{const f=ing(t);return '<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.a)+'</td><td>'+eur(q(t.g,t.a))+'</td><td>'+n(t.s)+'</td><td>'+eur(q(t.g,t.s))+'</td><td class="a">'+n(t.v)+'</td><td>'+eur(q(t.g,t.v))+'</td><td>'+n(t.c)+'</td><td>'+eur0(f)+'</td><td class="a">'+x(q(f,t.g))+'</td>'};
  const html=LEAD.map((cm,i)=>{const c=C[i];if(!c)return '';
   const keys=Object.keys(c.ads);const names={};keys.forEach((k)=>{const nm=ADN[k]?ADN[k].n:'';names[nm]=(names[nm]||0)+1});
   const label=(k)=>{if(k==='gap')return ['Leads del 1 y 2 de diciembre','de Meta: la hoja todavía no existía'];if(!k)return ['Sin anuncio identificado en la hoja',''];const a=ADN[k];if(!a)return ['Anuncio sin gasto en este sheet','ID '+k.replace('ag:','')];return [a.n,names[a.n]>1?'conjunto: '+a.s:'']};
   keys.sort((p,o)=>c.ads[o].g-c.ads[p].g||c.ads[o].l-c.ads[p].l);
   return '<tr class="cmp"><td>'+e(cm.n)+badge(cm.n)+'<small>Embudo '+e(cm.emb)+' · total de la campaña</small></td>'+cells(c.t)+'</tr>'+keys.map((k)=>{const [a,b]=label(k);return '<tr><td>'+e(a)+(b?'<small>'+e(b)+'</small>':'')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('');
- tb.innerHTML=html||'<tr><td colspan="12">No hay datos en este rango.</td></tr>'}
+ tb.innerHTML=html||'<tr><td colspan="13">No hay datos en este rango.</td></tr>'}
 $('act').addEventListener('click',()=>{ONLY=!ONLY;$('act').setAttribute('aria-pressed',String(ONLY));fillCp();render()});
 $('flt').addEventListener('input',render);$('flt').addEventListener('change',render);
 $('d2').addEventListener('change',()=>{$('d2').dataset.auto=$('d2').value===MAX?'1':'0'});

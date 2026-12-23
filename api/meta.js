@@ -1,6 +1,6 @@
 // Gasto de Meta Ads por anuncio y día, leído en el momento con la Graph API.
 // Necesita la variable de entorno META_TOKEN en Vercel (token con permiso ads_read).
-// Cuentas: Sergio Estepa CP y Tivo Group (el usuario del sistema del token tiene que tener acceso a las dos).
+// Cuentas: Sergio Estepa CP y Tivo Group. El token es del usuario del sistema "Kevin" del negocio Sergio Estepa.
 const CAMPS = {
   '1201445167657586': ['120250990444130254', '120250874366900254', '120250832119780254', '120251299027090254', '120246153639810254', '120249735978810254', '120251360930410254', '120251393857880254', '120251393471190254', '120251037809080254', '120240093024200254', '120250493882480254'],
   '1478475044265953': ['52632167813021', '52632160603621', '52630342716421', '52630365696021', '52631533841621', '52631113297821']

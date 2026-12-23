@@ -348,7 +348,7 @@ refresh();
 // ---------- Ser Closer ----------
 const SC_SHEET='1V8H2N1LHNgbJBsLI8CIYnH8FJhu8_rRpeiFjpVyCUYM',SC_START='2026-11-01';
 let SCM=[],SCL=[],SCST={},SCMAX=SC_START,SCAT=0,SCERR='',SCLERR='',SCINIT=false;const SFC=new Set();
-const scCampName={};
+const scCampName={'120251468067240762':'23 Dic / Landing / masterclass-gratuita-en-vivo','120251200993870762':'7 Dic / Seguidores / trafico ig','120250907448750762':'17 Nov / Landing / masterclass-gratuita-en-vivo'};
 async function scLoad(){
  const jobs=[fetch('/api/sercloser?since='+SC_START,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);SCM=j.rows;SCST=j.status||{};SCAT=Date.now();SCERR=''}).catch((e)=>{SCERR=String(e.message||e)}),
   gvTry2().then((v)=>{SCL=v;SCLERR=''}).catch((e)=>{SCLERR=String(e.message||e)})];
@@ -360,13 +360,13 @@ async function scLoad(){
  else if($('sper').value!=='custom'){const [a,b]=presetRange($('sper').value,SC_START,SCMAX);$('sd1').value=a;$('sd2').value=b}
  scFill();scRender();
  $('scdot').className='dot '+(SCERR||SCLERR?'warn':'ok');
- $('scfresh').textContent=(SCERR?'No se pudo leer Meta Ads ('+SCERR+'). ':'Gasto de Meta Ads en vivo ('+hm(SCAT)+'). ')+(SCLERR?'No se pudo leer el sheet de la masterclass ('+SCLERR+').':'Registros en vivo desde el sheet de la masterclass. Se vuelve a leer sola cada 10 minutos.')}
+ $('scfresh').textContent=(SCERR?(/permission|#200/.test(SCERR)?'Falta darle acceso a la cuenta de Ser Closer al usuario del sistema del token: por ahora no hay gasto de Meta. ':'No se pudo leer Meta Ads ('+SCERR+'). '):'Gasto de Meta Ads en vivo ('+hm(SCAT)+'). ')+(SCLERR?'No se pudo leer el sheet de la masterclass ('+SCLERR+').':'Registros en vivo desde el sheet de la masterclass. Se vuelve a leer sola cada 10 minutos.')}
 // solo fecha y URL (columnas A y F): sin nombres, teléfonos ni mails
 async function gvTry2(){const get=()=>gv('Leads','',SC_SHEET,'select A,F');let v;try{v=await get()}catch(_){await new Promise((r)=>setTimeout(r,3000));v=await get()}
  return v.map((x)=>{const m=String(x[0]||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;const d=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
   const u=String(x[1]||''),g=(k)=>{const mm=u.match(new RegExp('[?&]'+k+'=([^&#]+)'));return mm?decodeURIComponent(mm[1]):''};return [d,g('utm_campaign'),g('utm_content')]}).filter(Boolean)}
 const scAct=(id)=>(SCST[id]||'Apagada')==='Activa';
-const scBadge=(id)=>{const a=scAct(id);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
+const scBadge=(id)=>{if(!(id in SCST))return '';const a=scAct(id);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
 function scCamps(){const t={};SCM.forEach((r)=>{t[r[1]]=(t[r[1]]||0)+r[6]});SCL.forEach((r)=>{if(r[1]&&!(r[1] in t))t[r[1]]=0});
  return Object.keys(t).filter((id)=>t[id]>0||SCL.some((r)=>r[1]===id)).sort((a,b)=>(scAct(b)-scAct(a))||t[b]-t[a])}
 function scFill(){const ids=scCamps();[...SFC].forEach((v)=>{if(!ids.includes(v))SFC.delete(v)});

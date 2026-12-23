@@ -42,6 +42,7 @@ header{padding:36px 0 8px}
 .kc b{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(30px,3.4vw,40px);line-height:1}
 .kc.acc b{color:var(--acc)}
 .kc small{color:var(--mid);font-size:13px}
+.kc small.up{color:#15803d;font-weight:600}.kc small.dn{color:var(--dn);font-weight:600}
 .kc svg{width:100%;height:40px;display:block;margin-top:4px}
 .win{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:18px}
 .wc{padding:14px 16px;border-left:6px solid var(--line);background:var(--card)}
@@ -83,6 +84,7 @@ td.a{color:var(--acc);font-weight:700}
 <label>Desde<input type="date" id="d1" min="2026-11-20" value="2026-11-20"></label>
 <label>Hasta<input type="date" id="d2" min="2026-11-20"></label>
 <div class="fw">Embudo<details class="ms" id="ebd"><summary id="ebs">Todos los embudos</summary><div class="msp" id="ebp"></div></details></div>
+<div class="fw">BM<details class="ms" id="bmd"><summary id="bms">Todos los BM</summary><div class="msp" id="bmp"></div></details></div>
 <div class="fw">Campaña<details class="ms" id="cpd"><summary id="cps">Todas las campañas</summary><div class="msp" id="cpp"></div></details></div>
 <button type="button" data-p="all">Todo el historial</button>
 <button type="button" data-p="tm">Este mes</button>
@@ -164,24 +166,41 @@ let EST={},ONLY=false;
 function estado(nm){if(EST[nm])return EST[nm];const lim=new Date(MAX+'T12:00:00Z');lim.setUTCDate(lim.getUTCDate()-1);const l=iso(lim);const si=SEG.indexOf(nm);if(si>=0)return SROWS.some((r)=>r[1]===si&&r[0]>=l&&r[2]>0)?'Activa':'Apagada';const i=LEAD.findIndex((c)=>c.n===nm);return ROWS.some((r)=>r[1]===i&&r[0]>=l&&r[3]>0)?'Activa':'Apagada'}
 const isAct=(nm)=>estado(nm)==='Activa';
 const badge=(nm)=>{const a=isAct(nm);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
-const FE=new Set(),FC=new Set();
+const FE=new Set(),FC=new Set(),FBM=new Set();
+const BMS=['Sergio Estepa CP','Tivo Group'];
+const bmOf=(nm)=>/\/ Sergio \//.test(nm)?'Tivo Group':'Sergio Estepa CP';
+const okB=(nm)=>!FBM.size||FBM.has(bmOf(nm));
 const box=(v,label,on,extra)=>'<label class="mo"><input type="checkbox" value="'+e(v)+'"'+(on?' checked':'')+'><span>'+label+'</span>'+(extra||'')+'</label>';
 const head='<div class="mh"><span>Marcá una o varias</span><button type="button" data-clr>Quitar selección</button></div>';
 function sumTxt(set,all,one,many){return !set.size?all:set.size===1?one([...set][0]):set.size+' '+many}
 function fillEb(){$('ebp').innerHTML=head+EMBS.map((g)=>box(g,e(g),FE.has(g))).join('');$('ebs').textContent=sumTxt(FE,'Todos los embudos',(v)=>v,'embudos')}
+function fillBm(){$('bmp').innerHTML=head+BMS.map((b)=>box(b,e(b),FBM.has(b))).join('');$('bms').textContent=sumTxt(FBM,'Todos los BM',(v)=>v,'BM')}
 function fillCp(){const okE=(g)=>!FE.size||FE.has(g);const opts=[];
- LEAD.forEach((c,i)=>{if(okE(c.emb)&&(!ONLY||isAct(c.n)))opts.push([String(i),c.n])});
- SEG.forEach((nm,i)=>{if(okE('Seguidores')&&(!ONLY||isAct(nm)))opts.push(['s'+i,nm])});
+ LEAD.forEach((c,i)=>{if(okE(c.emb)&&okB(c.n)&&(!ONLY||isAct(c.n)))opts.push([String(i),c.n])});
+ SEG.forEach((nm,i)=>{if(okE('Seguidores')&&okB(nm)&&(!ONLY||isAct(nm)))opts.push(['s'+i,nm])});
  const vis=new Set(opts.map((o)=>o[0]));[...FC].forEach((v)=>{if(!vis.has(v))FC.delete(v)});
  $('cpp').innerHTML=head+opts.map(([v,nm])=>box(v,e(nm),FC.has(v),badge(nm))).join('');
  $('cps').textContent=sumTxt(FC,'Todas las campañas'+(FE.size===1?' de '+[...FE][0]:FE.size?' de '+FE.size+' embudos':''),(v)=>v[0]==='s'?SEG[+v.slice(1)]:LEAD[+v].n,'campañas')}
 $('ebp').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?FE.add(t.value):FE.delete(t.value);fillEb();fillCp();render()});
 $('cpp').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?FC.add(t.value):FC.delete(t.value);fillCp();render()});
-['ebp','cpp'].forEach((id)=>$(id).addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();(id==='ebp'?FE:FC).clear();fillEb();fillCp();render()}));
+$('bmp').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?FBM.add(t.value):FBM.delete(t.value);fillBm();fillCp();render()});
+['ebp','bmp','cpp'].forEach((id)=>$(id).addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();(id==='ebp'?FE:id==='bmp'?FBM:FC).clear();fillEb();fillBm();fillCp();render()}));
 document.addEventListener('click',(ev)=>{document.querySelectorAll('details.ms[open]').forEach((d)=>{if(!d.contains(ev.target))d.open=false})});
-fillEb();fillCp();
+fillEb();fillBm();fillCp();
 const z=()=>({g:0,l:0,a:0,s:0,v:0,c:0});
 const ing=(t)=>t.v*VENTA+t.c*CARENCIA;
+const dm=(d)=>d.slice(8,10)+'/'+d.slice(5,7);
+function prevRange(d1,n){const t=new Date(d1+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);const p2=iso(t);t.setUTCDate(t.getUTCDate()-(n-1));return [iso(t),p2]}
+// dir: 1 = más es mejor, -1 = menos es mejor, 0 = neutro
+function cmpTxt(cur,prev,dir,p1,p2){const rg=' vs '+dm(p1)+'–'+dm(p2);
+ if(p1<START)return '<small>Sin datos del período anterior</small>';
+ if(prev===null||!isFinite(prev))return '<small>Sin dato'+rg.replace(' vs',' en')+'</small>';
+ if(cur===null||!isFinite(cur))cur=0;
+ if(prev===0){if(!cur)return '<small>= igual'+rg+'</small>';return '<small'+(dir===0?'':(dir>0?' class="up"':' class="dn"'))+'>▲ antes 0'+rg.replace(' vs',' en')+'</small>'}
+ const ch=(cur-prev)/Math.abs(prev),pc=Math.round(ch*100);
+ if(pc===0)return '<small>= igual'+rg+'</small>';
+ const cls=dir===0?'':((ch>0)===(dir>0)?' class="up"':' class="dn"');
+ return '<small'+cls+'>'+(ch>0?'▲ +':'▼ ')+pc.toLocaleString('es-ES')+' %'+rg+'</small>'}
 function spark(vals,col){const w=200,h=40,m=Math.max(...vals.map((v)=>Math.abs(v||0)),1e-9),bw=w/Math.max(vals.length,1);
  const hasNeg=vals.some((v)=>v<0),base=hasNeg?h/2:h,sc=hasNeg?h/2:h;
  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+vals.map((v,i)=>{if(v==null)return '';const bh=Math.max(Math.abs(v)/m*sc*0.95,v?1.5:0);return '<rect x="'+(i*bw+bw*0.12)+'" width="'+(bw*0.76)+'" y="'+(v<0?base:base-bh)+'" height="'+bh+'" fill="'+(v<0?'var(--dn)':col)+'"/>'}).join('')+'</svg>'}
@@ -190,28 +209,35 @@ function render(){
  let d1=$('d1').value||START,d2=$('d2').value||MAX;if(d1>d2)[d1,d2]=[d2,d1];
  const selC=[...FC],leadC=selC.filter((v)=>v[0]!=='s').map(Number),segC=selC.filter((v)=>v[0]==='s').map((v)=>+v.slice(1)),fe=[...FE];
  const segMode=selC.length?!leadC.length:(fe.length>0&&fe.every((g)=>g==='Seguidores')),showSeg=selC.length?segC.length>0:(!fe.length||fe.includes('Seguidores')),segOnly=selC.length?new Set(segC):null;
- $('secK').hidden=segMode;$('secA').hidden=segMode;$('secS').hidden=!showSeg;
+ const pick=selC.length>0||fe.length>0;
+ $('secK').hidden=segMode;$('secA').hidden=segMode||!pick;$('secS').hidden=!showSeg;$('st').parentElement.hidden=!pick;
  const days=[];for(let t=new Date(d1+'T12:00:00Z');iso(t)<=d2;t.setUTCDate(t.getUTCDate()+1))days.push(iso(t));
  if(showSeg){const S=renderSeg(d1,d2,days,segOnly);if(segMode){$('title').textContent=n(S.f)+' seguidores nuevos con '+eur0(S.g)+' de inversión en Meta';$('lede').textContent='Del '+fd(d1)+' al '+fd(d2)+', '+(segC.length===1?SEG[segC[0]]:segC.length?segC.length+' campañas de seguidores':'embudo Seguidores')+': coste por seguidor '+eur(q(S.g,S.f))+'.';return}}
- const keep=(r)=>(selC.length?leadC.includes(r[1]):(!fe.length||fe.includes(r[2])))&&(!ONLY||(r[1]>=0&&isAct(LEAD[r[1]].n)));
+ const keep=(r)=>(selC.length?leadC.includes(r[1]):(!fe.length||fe.includes(r[2])))&&(!FBM.size||(r[1]>=0&&okB(LEAD[r[1]].n)))&&(!ONLY||(r[1]>=0&&isAct(LEAD[r[1]].n)));
  const byDay={};days.forEach((d)=>byDay[d]=z());const T=z();
  ROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||!keep(r))return;const o=byDay[r[0]];const k=['g','l','a','s','v','c'];k.forEach((kk,j)=>{o[kk]+=r[3+j];T[kk]+=r[3+j]})});
- const I=ing(T),nm=(leadC.length===1?LEAD[leadC[0]].n:leadC.length?leadC.length+' campañas elegidas':fe.length===1?'embudo '+fe[0]:fe.length?'embudos '+fe.filter((g)=>g!=='Seguidores').join(', '):'todos los embudos')+(ONLY&&leadC.length!==1?' (solo campañas activas)':'');
+ const [p1,p2]=prevRange(d1,days.length),P=z();
+ ROWS.forEach((r)=>{if(r[0]<p1||r[0]>p2||!keep(r))return;['g','l','a','s','v','c'].forEach((kk,j)=>{P[kk]+=r[3+j]})});
+ const PI=ing(P);
+ const I=ing(T),nm=(leadC.length===1?LEAD[leadC[0]].n:leadC.length?leadC.length+' campañas elegidas':fe.length===1?'embudo '+fe[0]:fe.length?'embudos '+fe.filter((g)=>g!=='Seguidores').join(', '):'todos los embudos')+(FBM.size===1&&leadC.length!==1?', BM '+[...FBM][0]:'')+(ONLY&&leadC.length!==1?' (solo campañas activas)':'');
  $('title').textContent=eur0(I)+' vendidos con '+eur0(T.g)+' de inversión en Meta';
  $('lede').textContent='Del '+fd(d1)+' al '+fd(d2)+', '+nm+': '+n(T.l)+' leads, '+n(T.a)+' agendas, '+n(T.s)+' asistieron, '+n(T.v)+(T.v===1?' venta directa':' ventas directas')+' y '+n(T.c)+(T.c===1?' carencia':' carencias')+'. ROAS '+x(q(I,T.g))+'.';
  const day=(k)=>days.map((d)=>byDay[d][k]);
  const cum=(fn)=>{const t=z();return days.map((d)=>{for(const k in t)t[k]+=byDay[d][k];return fn(t)})};
- const K=[['Inversión',eur(T.g),day('g'),'#f472b6'],['Leads',n(T.l),day('l'),'#34d399'],['Agenda',n(T.a),day('a'),'#fb923c'],['Asistencia',n(T.s),day('s'),'#fb923c'],
- ['Ventas directas',n(T.v),day('v'),'var(--acc)',1],['Coste por venta',eur(q(T.g,T.v)),cum((t)=>q(t.g,t.v)),'#f472b6',1],['Carencias',n(T.c),day('c'),'#fbbf24',1],
- ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6'],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6'],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c'],
- ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1],['ROAS',x(q(I,T.g)),cum((t)=>q(ing(t),t.g)),'#a78bfa',1]];
- $('kpis').innerHTML=K.map(([l,v,s,col,a])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+spark(s,col)+'</div>').join('');
+ const qq=(a,b)=>b?a/b:null;
+ const K=[['Inversión',eur(T.g),day('g'),'#f472b6',0,T.g,P.g,0],['Leads',n(T.l),day('l'),'#34d399',0,T.l,P.l,1],['Agenda',n(T.a),day('a'),'#fb923c',0,T.a,P.a,1],['Asistencia',n(T.s),day('s'),'#fb923c',0,T.s,P.s,1],
+ ['Ventas directas',n(T.v),day('v'),'var(--acc)',1,T.v,P.v,1],['Coste por venta',eur(q(T.g,T.v)),cum((t)=>q(t.g,t.v)),'#f472b6',1,qq(T.g,T.v),qq(P.g,P.v),-1],['Carencias',n(T.c),day('c'),'#fbbf24',1,T.c,P.c,1],
+ ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',0,qq(T.g,T.l),qq(P.g,P.l),-1],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6',0,qq(T.g,T.a),qq(P.g,P.a),-1],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c',0,qq(T.g,T.s),qq(P.g,P.s),-1],
+ ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1,I,PI,1],['ROAS',x(q(I,T.g)),cum((t)=>q(ing(t),t.g)),'#a78bfa',1,qq(I,T.g),qq(PI,P.g),1]];
+ $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>').join('');
  renderAds(d1,d2,keep);
 }
 function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0});const T={g:0,f:0},C=SEG.map(()=>({t:{g:0,f:0},ads:{}}));
- SROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||(only&&!only.has(r[1]))||(ONLY&&!isAct(SEG[r[1]])))return;const c=C[r[1]],a=c.ads[r[4]]||(c.ads[r[4]]={g:0,f:0});[c.t,a,T,sd[r[0]]].forEach((o)=>{if(o){o.g+=r[2];o.f+=r[3]}})});
+ SROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||(only&&!only.has(r[1]))||!okB(SEG[r[1]])||(ONLY&&!isAct(SEG[r[1]])))return;const c=C[r[1]],a=c.ads[r[4]]||(c.ads[r[4]]={g:0,f:0});[c.t,a,T,sd[r[0]]].forEach((o)=>{if(o){o.g+=r[2];o.f+=r[3]}})});
  let g=0,f=0;const cpf=days.map((d)=>{g+=sd[d].g;f+=sd[d].f;return q(g,f)});
- $('sk').innerHTML=[['Inversión',eur(T.g),days.map((d)=>sd[d].g),'#f472b6'],['Seguidores nuevos',n(T.f),days.map((d)=>sd[d].f),'#34d399'],['Coste por seguidor',eur(q(T.g,T.f)),cpf,'#f472b6']].map(([l,v,sv,col])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+spark(sv,col)+'</div>').join('');
+ const [p1,p2]=prevRange(d1,days.length),P={g:0,f:0};
+ SROWS.forEach((r)=>{if(r[0]<p1||r[0]>p2||(only&&!only.has(r[1]))||!okB(SEG[r[1]])||(ONLY&&!isAct(SEG[r[1]])))return;P.g+=r[2];P.f+=r[3]});
+ $('sk').innerHTML=[['Inversión',eur(T.g),days.map((d)=>sd[d].g),'#f472b6',T.g,P.g,0],['Seguidores nuevos',n(T.f),days.map((d)=>sd[d].f),'#34d399',T.f,P.f,1],['Coste por seguidor',eur(q(T.g,T.f)),cpf,'#f472b6',T.f?T.g/T.f:null,P.f?P.g/P.f:null,-1]].map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpTxt(cv,pv,dir,p1,p2)+spark(sv,col)+'</div>').join('');
  const cells=(t)=>'<td>'+eur(t.g)+'</td><td>'+n(t.f)+'</td><td>'+eur(q(t.g,t.f))+'</td>';
  const live=SRC==='live';
  document.querySelector('#st tbody').innerHTML=SEG.map((nm,i)=>{const c=C[i];if(only&&!only.has(i))return '';if(!c.t.g&&!c.t.f)return '';const keys=Object.keys(c.ads).filter((k)=>k&&live).sort((p,o)=>c.ads[o].g-c.ads[p].g);const names={};keys.forEach((k)=>{const x=ADN[k]?ADN[k].n:k;names[x]=(names[x]||0)+1});

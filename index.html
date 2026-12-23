@@ -281,7 +281,7 @@ async function mergeMeta(r){try{const res=await fetch('/api/meta?days=4',{cache:
  const APIC=new Set(j.rows.map((x)=>x[1]));const fol={};const keep=[];for(let i=0;i<col.A.length;i++){const d=pDate(col.A[i]&&col.A[i][0]);const ad=col.D[i]&&col.D[i][0];const cn=col.C[i]&&col.C[i][0];if(d&&d>=j.since&&APIC.has(cn)){fol[d+'|'+ad]=pNum(col.K[i]&&col.K[i][0]);continue}keep.push(i)}
  const out={};keys.forEach((L)=>out[L]=keep.map((i)=>col[L][i]||['']));
  j.rows.forEach((x)=>{const f=x[7]||fol[x[0]+'|'+x[2]]||0;[x[0],x[1],x[2],x[3],x[4],x[5],x[6],f].forEach((v,k)=>out[keys[k]].push([v]))});
- keys.forEach((L)=>r['Datos Meta!'+L+'2:'+L]=out[L]);METAAT=Date.now();METAERR=''}
+ keys.forEach((L)=>r['Datos Meta!'+L+'2:'+L]=out[L]);if(j.status&&Object.keys(j.status).length)Object.assign(EST,j.status);METAAT=Date.now();METAERR=''}
  catch(e){METAERR=String(e.message||e);METAAT=0}}
 function applyRaw(r,live){const rows=build(r);if(!rows.length)throw new Error('vacío');raw=r;ROWS=rows;SRC='live';setMax();fillCp();render();
  status(live&&!FAILED.length?'ok':'warn',live?(METAAT?'Gasto de Meta Ads en vivo ('+hm(METAAT)+'). ':'Gasto de Meta desde el sheet'+(METAERR?' ('+METAERR+')':'')+'. ')+(FAILED.length?'En vivo desde el sheet, salvo '+FAILED.join(', ')+' (se muestran sus últimos datos; se vuelve a intentar en 1 minuto). Última lectura: '+hm(Date.now())+'.':'En vivo desde el sheet de métricas. Última lectura: '+hm(Date.now())+' (se vuelve a leer sola cada 10 minutos).'):'Mostrando los datos guardados del 21 de diciembre, 12:15 (no se pudo leer el sheet ahora; se vuelve a intentar en 1 minuto).')}

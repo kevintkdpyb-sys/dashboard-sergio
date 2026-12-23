@@ -23,9 +23,9 @@ module.exports = async (req, res) => {
   const until = new Date();
   const since = new Date(until.getTime() - (days - 1) * 864e5);
   const iso = (d) => d.toISOString().slice(0, 10);
-  const rows = [];
-  try {
-    for (const acc of Object.keys(CAMPS)) {
+  const rows = [], errors = [];
+  for (const acc of Object.keys(CAMPS)) {
+    try {
       const p = new URLSearchParams({
         level: 'ad', time_increment: '1', limit: '500',
         time_range: JSON.stringify({ since: iso(since), until: iso(until) }),
@@ -46,10 +46,11 @@ module.exports = async (req, res) => {
         ]));
         url = j.paging && j.paging.next;
       }
+    } catch (e) {
+      errors.push(acc + ': ' + String(e.message || e));
     }
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows });
-  } catch (e) {
-    res.status(502).json({ error: String(e.message || e) });
   }
+  if (!rows.length && errors.length) { res.status(502).json({ error: errors.join(' | ') }); return; }
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+  res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows, errors });
 };

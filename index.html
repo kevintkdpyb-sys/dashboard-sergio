@@ -278,7 +278,7 @@ async function loadLive(){
 let METAAT=0,METAERR='';
 async function mergeMeta(r){try{const res=await fetch('/api/meta?days=4',{cache:'no-store'});const j=await res.json();if(!res.ok||!j.rows)throw new Error(j.error||res.status);
  const keys=['A','C','D','E','F','G','J','K'],col={};keys.forEach((L)=>col[L]=r['Datos Meta!'+L+'2:'+L]||[]);
- const fol={};const keep=[];for(let i=0;i<col.A.length;i++){const d=pDate(col.A[i]&&col.A[i][0]);const ad=col.D[i]&&col.D[i][0];if(d&&d>=j.since){fol[d+'|'+ad]=pNum(col.K[i]&&col.K[i][0]);continue}keep.push(i)}
+ const APIC=new Set(j.rows.map((x)=>x[1]));const fol={};const keep=[];for(let i=0;i<col.A.length;i++){const d=pDate(col.A[i]&&col.A[i][0]);const ad=col.D[i]&&col.D[i][0];const cn=col.C[i]&&col.C[i][0];if(d&&d>=j.since&&APIC.has(cn)){fol[d+'|'+ad]=pNum(col.K[i]&&col.K[i][0]);continue}keep.push(i)}
  const out={};keys.forEach((L)=>out[L]=keep.map((i)=>col[L][i]||['']));
  j.rows.forEach((x)=>{const f=x[7]||fol[x[0]+'|'+x[2]]||0;[x[0],x[1],x[2],x[3],x[4],x[5],x[6],f].forEach((v,k)=>out[keys[k]].push([v]))});
  keys.forEach((L)=>r['Datos Meta!'+L+'2:'+L]=out[L]);METAAT=Date.now();METAERR=''}

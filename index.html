@@ -129,7 +129,7 @@ td.a{color:var(--acc);font-weight:700}
 <section class="w ads" id="scA" style="padding-bottom:48px" hidden>
 <h2>Desglose por anuncio</h2>
 <p class="sub">El gasto y los clics son de Meta; los registros salen del sheet de la masterclass (por el anuncio de la URL). Si una campaña no carga leads en el sheet, se usan los leads de Meta.</p>
-<div class="scroll fix"><table id="sctab"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Registros</th><th>Coste por registro</th><th>Clics en el enlace</th><th>Coste por clic</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll fix"><table id="sctab"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Registros</th><th>Coste por registro</th><th>Clics en el enlace</th><th>Coste por clic</th><th>Seguidores nuevos</th><th>Coste por seguidor</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
 <div id="vsv" class="acct" hidden>
@@ -369,12 +369,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 refresh();
 // ---------- Pestañas por cuenta (Ser Closer, Subvencionamos) ----------
 const ACCT={};
-function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={M:[],L:[],ST:{},MAX:c.start,AT:0,ERR:'',LERR:'',init:false,F:new Set(),cur:'EUR',name:Object.assign({},c.names),ad:{}};
+function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={M:[],L:[],ST:{},MAX:c.start,AT:0,ERR:'',LERR:'',S:[],SAT:'',SERR:'',init:false,F:new Set(),cur:'EUR',name:Object.assign({},c.names),ad:{}};
  let mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
  const money=(v)=>v==null?'—':mf.format(v);
  async function sheet(){const r=await fetch('/api/leads?acc='+c.acc,{cache:'no-store'});const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);return j.rows}
+ // Seguidores: Meta no los da por la API del token; llegan 1 vez al día a una pestaña del sheet de métricas, con el gasto de esa misma carga
+ async function segs(){const v=await gvTry(c.segSheet,'A1:H');st.S=v.filter((r)=>r[0]&&r[2]).map((r)=>[pDate(r[0]),c.segCamp,String(r[2]).replace('ag:',''),pNum(r[4]),pNum(r[5])]);st.SAT=String((v[0]&&v[0][7])||'')}
  async function load(){
-  await Promise.all([fetch('/api/cuenta?acc='+c.acc+'&since='+c.start,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);st.M=j.rows;st.ST=j.status||{};st.AT=Date.now();st.ERR='';if(j.currency&&j.currency!==st.cur){st.cur=j.currency;mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st.cur,minimumFractionDigits:2,maximumFractionDigits:2})}}).catch((e)=>{st.ERR=String(e.message||e)}),
+  await Promise.all([c.segSheet?segs().then(()=>{st.SERR=''}).catch((e)=>{st.SERR=String(e.message||e)}):null,fetch('/api/cuenta?acc='+c.acc+'&since='+c.start,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);st.M=j.rows;st.ST=j.status||{};st.AT=Date.now();st.ERR='';if(j.currency&&j.currency!==st.cur){st.cur=j.currency;mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st.cur,minimumFractionDigits:2,maximumFractionDigits:2})}}).catch((e)=>{st.ERR=String(e.message||e)}),
    sheet().then((v)=>{st.L=v;st.LERR=''}).catch((e)=>{st.LERR=String(e.message||e)})]);
   st.M.forEach((r)=>{st.name[r[1]]=r[2];st.ad[r[3]]={n:r[4],s:r[5]}});
   st.MAX=[todayM()].concat(st.M.map((r)=>r[0])).reduce((m,d)=>d>m?d:m,c.start);$$('d1').max=st.MAX;$$('d2').max=st.MAX;
@@ -405,13 +407,21 @@ function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={M:[],L:[],ST:{},MAX:c.start,
   const cs=(x,y,dir)=>cmpTxt(x,y,dir,p1,p2,c.start),r1=c.reg1;
   const K=[['Inversión',money(T.g),day('g'),'#f472b6',T.g,P0.g,0],[c.reg,n(T.l),day('l'),'#34d399',T.l,P0.l,1],['Coste por '+r1,money(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',qq(T.g,T.l),qq(P0.g,P0.l),-1],
    ['Clics en el enlace',n(T.k),day('k'),'#fb923c',T.k,P0.k,1],['Coste por clic',money(q(T.g,T.k)),cum((t)=>q(t.g,t.k)),'#fb923c',qq(T.g,T.k),qq(P0.g,P0.k),-1]];
-  const nf0=c.noFollows?['Seguidores nuevos','Coste por seguidor'].map((l)=>'<div class="kc"><span>'+l+'</span><b>—</b><small>Meta no le envía este dato a la app</small></div>').join(''):'';
+  let nf0='';
+  if(c.segSheet&&(!st.F.size||st.F.has(c.segCamp))){
+   const SA=(a,b)=>{const t={g:0,f:0},D={},ads={};st.S.forEach((r)=>{if(r[0]<a||r[0]>b)return;t.g+=r[3];t.f+=r[4];const o=D[r[0]]||(D[r[0]]={g:0,f:0}),x=ads[r[2]]||(ads[r[2]]={g:0,f:0});o.g+=r[3];o.f+=r[4];x.g+=r[3];x.f+=r[4]});return {t,D,ads}};
+   const S=SA(d1,d2),SP=SA(p1,p2).t,has=st.S.length>0,ac={g:0,f:0},z={g:0,f:0};
+   const sf=days.map((d)=>(S.D[d]||z).f),sc=days.map((d)=>{const o=S.D[d]||z;ac.g+=o.g;ac.f+=o.f;return q(ac.g,ac.f)});
+   const nota='<small>'+e(has?(st.SAT||'Se carga una vez al día'):'No se pudieron leer los seguidores')+'</small>';
+   nf0=[['Seguidores nuevos',has?n(S.t.f):'—',sf,'#34d399',S.t.f,SP.f,1],['Coste por seguidor',has?money(q(S.t.g,S.t.f)):'—',sc,'#f472b6',qq(S.t.g,S.t.f),qq(SP.g,SP.f),-1]].map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+l+'</span><b>'+e(v)+'</b>'+(has?cs(cv,pv,dir)+spark(sv,col):'')+nota+'</div>').join('');
+   st.SAD=S.ads}else st.SAD={};
   $$('k').innerHTML=K.map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cs(cv,pv,dir)+spark(sv,col)+'</div>').join('')+nf0;
   $$('A').hidden=!st.F.size;if(!st.F.size)return;
-  const cells=(t)=>'<td>'+money(t.g)+'</td><td>'+n(t.l)+'</td><td>'+money(q(t.g,t.l))+'</td><td>'+n(t.k)+'</td><td>'+money(q(t.g,t.k))+'</td>';
+  const cells=(t,sg)=>'<td>'+money(t.g)+'</td><td>'+n(t.l)+'</td><td>'+money(q(t.g,t.l))+'</td><td>'+n(t.k)+'</td><td>'+money(q(t.g,t.k))+'</td>'+(c.segSheet?'<td>'+(sg?n(sg.f):'—')+'</td><td>'+(sg?money(q(sg.g,sg.f)):'—')+'</td>':'');
+  const sgT=st.S.length&&st.F.has(c.segCamp)?Object.values(st.SAD).reduce((t,x)=>({g:t.g+x.g,f:t.f+x.f}),{g:0,f:0}):null;
   const html=Object.keys(A.C).map((cid)=>{const cc=A.C[cid];const keys=Object.keys(cc.ads).sort((x,y)=>cc.ads[y].g-cc.ads[x].g||cc.ads[y].l-cc.ads[x].l);
-   return '<tr class="cmp"><td>'+e(st.name[cid]||(cid?'Campaña '+cid:'Sin campaña identificada'))+(cid?bdg(cid):'')+'<small>total de la campaña</small></td>'+cells(cc.t)+'</tr>'+keys.map((k)=>{const a=st.ad[k];return '<tr><td>'+(a?e(a.n)+'<small>conjunto: '+e(a.s)+'</small>':k?'Anuncio '+e(k)+'<small>sin gasto en el rango</small>':'Sin anuncio identificado')+'</td>'+cells(cc.ads[k])+'</tr>'}).join('')}).join('');
-  $$('tab').querySelector('tbody').innerHTML=html+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>'}
+   return '<tr class="cmp"><td>'+e(st.name[cid]||(cid?'Campaña '+cid:'Sin campaña identificada'))+(cid?bdg(cid):'')+'<small>total de la campaña</small></td>'+cells(cc.t,cid===c.segCamp?sgT:null)+'</tr>'+keys.map((k)=>{const a=st.ad[k];return '<tr><td>'+(a?e(a.n)+'<small>conjunto: '+e(a.s)+'</small>':k?'Anuncio '+e(k)+'<small>sin gasto en el rango</small>':'Sin anuncio identificado')+'</td>'+cells(cc.ads[k],cid===c.segCamp?st.SAD[k]:null)+'</tr>'}).join('')}).join('');
+  $$('tab').querySelector('tbody').innerHTML=html+'<tr class="t"><td>Total</td>'+cells(T,sgT)+'</tr>'}
  $$('p').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?st.F.add(t.value):st.F.delete(t.value);fill();render()});
  $$('p').addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();st.F.clear();fill();render()});
  $$('per').addEventListener('change',()=>{const p=$$('per').value;if(p==='custom')return;const [a,b]=presetRange(p,c.start,st.MAX);$$('d1').value=a;$$('d2').value=b;render()});
@@ -419,7 +429,7 @@ function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={M:[],L:[],ST:{},MAX:c.start,
  let tm=null;async function refresh(){clearTimeout(tm);await load();tm=setTimeout(refresh,(st.ERR||st.LERR)?60e3:10*60e3)}
  return {st,render,show(){if(!st.init)refresh();else render()}}}
 // Los leads llegan de /api/leads: solo fecha, campaña y anuncio
-ACCT.sc=makeAcct({P:'sc',acc:'sc',start:'2026-11-01',sheetName:'el sheet de la masterclass',reg:'Registros',reg1:'registro',noFollows:true,
+ACCT.sc=makeAcct({P:'sc',acc:'sc',start:'2026-11-01',sheetName:'el sheet de la masterclass',reg:'Registros',reg1:'registro',segSheet:'Seguidores Ser Closer',segCamp:'120251200993870762',
  names:{'120251468067240762':'23 Dic / Landing / masterclass-gratuita-en-vivo','120251200993870762':'7 Dic / Seguidores / trafico ig','120250907448750762':'17 Nov / Landing / masterclass-gratuita-en-vivo'}});
 ACCT.sv=makeAcct({P:'sv',acc:'sv',start:'2026-11-01',sheetName:'el sheet KIT DIGITAL',reg:'Leads',reg1:'lead',
  names:{'120249830567710353':'KIT CP 26.11'}});

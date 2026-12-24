@@ -1,7 +1,7 @@
 // Ser Closer: gasto de Meta Ads por anuncio y día (cuenta "SerCloser - Anuncios MetsAds"), leído con la Graph API.
 // Usa la misma variable META_TOKEN que /api/meta.
 const ACC = '1458105235453515';
-const V = 'v21.0';
+const V0 = 'v21.0';
 function act(list, types) {
   for (const t of types) { const a = (list || []).find((x) => x.action_type === t); if (a) return Number(a.value) || 0; }
   return 0;
@@ -10,6 +10,7 @@ function follows(list) {
   return (list || []).filter((x) => /follow/i.test(x.action_type)).reduce((m, x) => Math.max(m, Number(x.value) || 0), 0);
 }
 module.exports = async (req, res) => {
+  const V = /^v\d+\.0$/.test(req.query.v || '') ? req.query.v : V0;
   const token = process.env.META_TOKEN;
   if (!token) { res.status(503).json({ error: 'Falta META_TOKEN en Vercel' }); return; }
   const since = /^\d{4}-\d{2}-\d{2}$/.test(req.query.since || '') ? req.query.since : '2026-11-01';

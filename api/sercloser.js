@@ -20,14 +20,14 @@ module.exports = async (req, res) => {
     const p = new URLSearchParams({
       level: 'ad', time_increment: '1', limit: '500',
       time_range: JSON.stringify({ since, until }),
-      fields: 'ad_id,ad_name,adset_name,campaign_id,campaign_name,spend,actions,impressions,inline_link_clicks',
+      fields: 'ad_id,ad_name,adset_name,campaign_id,campaign_name,spend,actions,impressions,inline_link_clicks' + (req.query.extra ? ',' + req.query.extra.replace(/[^a-z0-9_,]/g, '') : ''),
       access_token: token
     });
     let url = `https://graph.facebook.com/${V}/act_${ACC}/insights?${p}`;
     for (let i = 0; url && i < 40; i++) {
       const j = await (await fetch(url)).json();
       if (j.error) throw new Error(j.error.message);
-      (j.data || []).forEach((x) => (x.actions || []).forEach((y) => types.add(y.action_type)));
+      (j.data || []).forEach((x) => Object.keys(x).forEach((k) => { if (Array.isArray(x[k])) x[k].forEach((y) => types.add(k + ':' + y.action_type)); else if (!/^(ad_|adset_|campaign_|date_|spend$|impressions$|inline_link_clicks$)/.test(k)) types.add(k + '=' + JSON.stringify(x[k]).slice(0, 40)); }));
       (j.data || []).forEach((x) => rows.push([
         x.date_start, x.campaign_id, x.campaign_name, x.ad_id, x.ad_name, x.adset_name,
         Number(x.spend) || 0,

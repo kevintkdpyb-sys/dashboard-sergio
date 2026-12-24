@@ -149,7 +149,8 @@ const LEAD=[
  {n:'Nov FORMULARIOS 12.11',emb:'Venta Directa',metaLeads:true},
  {n:'26 Nov / Sergio / Views / Branding',emb:'Otras campañas',metaLeads:true},
  {n:'2 Dic / Sergio / Mensajes Instagram',emb:'Otras campañas',metaLeads:true},
- {n:'30 Nov / Sergio / Mensajes Instagram',emb:'Otras campañas',metaLeads:true}];
+ {n:'30 Nov / Sergio / Mensajes Instagram',emb:'Otras campañas',metaLeads:true},
+ {n:'23 Dic / Carencia / Web / Landing Nueva',emb:'Carencia',hoja:'Hoja VSL'}];
 // días en que la hoja de Venta Directa todavía no existía (arranca el 2/12 a las 17 h): se completan con los leads de Meta
 const GAP={'JUL26 FORMULARIOS CHELA - MODIFICADO':['2026-12-01','2026-12-02'],'SEP FORMULARIOS CHELA 17.10 - MODIFICADO':['2026-12-01','2026-12-02'],'OCT FORMULARIOS TESTIMONIOS - NUEVOS ADS':['2026-12-01','2026-12-02']};
 const HOJAS=[['Hoja Pregunta Filtro','Pregunta Filtro'],['Hoja Venta Directa','Venta Directa'],['Hoja VSL','VSL'],['Hoja Carencia','Carencia']];
@@ -192,7 +193,8 @@ const isAct=(nm)=>estado(nm)==='Activa';
 const badge=(nm)=>{const a=isAct(nm);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
 const FE=new Set(),FC=new Set(),FBM=new Set();
 const BMS=['Sergio Estepa CP','Tivo Group'];
-const bmOf=(nm)=>/\/ Sergio \//.test(nm)?'Tivo Group':'Sergio Estepa CP';
+const TIVO_X=new Set(['23 Dic / Carencia / Web / Landing Nueva']);
+const bmOf=(nm)=>(/\/ Sergio \//.test(nm)||TIVO_X.has(nm))?'Tivo Group':'Sergio Estepa CP';
 const okB=(nm)=>!FBM.size||FBM.has(bmOf(nm));
 const box=(v,label,on,extra)=>'<label class="mo"><input type="checkbox" value="'+e(v)+'"'+(on?' checked':'')+'><span>'+label+'</span>'+(extra||'')+'</label>';
 const head='<div class="mh"><span>Marcá una o varias</span><button type="button" data-clr>Quitar selección</button></div>';

@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
   if (!token) { res.status(503).json({ error: 'Falta META_TOKEN en Vercel' }); return; }
   const since = /^\d{4}-\d{2}-\d{2}$/.test(req.query.since || '') ? req.query.since : '2026-11-01';
   const until = new Date().toISOString().slice(0, 10);
-  const rows = [], status = {};
+  const rows = [], status = {}, types = new Set();
   try {
     const p = new URLSearchParams({
       level: 'ad', time_increment: '1', limit: '500',
@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
     for (let i = 0; url && i < 40; i++) {
       const j = await (await fetch(url)).json();
       if (j.error) throw new Error(j.error.message);
+      (j.data || []).forEach((x) => (x.actions || []).forEach((y) => types.add(y.action_type)));
       (j.data || []).forEach((x) => rows.push([
         x.date_start, x.campaign_id, x.campaign_name, x.ad_id, x.ad_name, x.adset_name,
         Number(x.spend) || 0,
@@ -44,5 +45,5 @@ module.exports = async (req, res) => {
     res.status(502).json({ error: String(e.message || e) }); return;
   }
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-  res.status(200).json({ since, at: new Date().toISOString(), rows, status });
+  res.status(200).json({ since, at: new Date().toISOString(), rows, status, types: req.query.debug ? [...types] : undefined });
 };

@@ -20,7 +20,7 @@ header{padding:36px 0 8px}
 .flt input,.flt select{font:16px "Instrument Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .flt select{max-width:100%;width:min(420px,88vw)}
 .flt select.per{width:auto;min-width:190px}
-#title,#lede,#sctt,#scl{display:none}
+#title,#lede,.hdl{display:none}
 .tabs{display:flex;gap:0;margin-top:18px;border-bottom:2px solid var(--ink)}
 .tabs button{font:700 17px "Instrument Sans",sans-serif;padding:12px 22px;border:0;background:transparent;color:var(--mid);cursor:pointer;min-height:44px}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
@@ -82,7 +82,7 @@ td.a{color:var(--acc);font-weight:700}
 #st a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .cmp td{background:var(--soft);font-weight:700}
 </style></head><body>
-<nav class="w"><div class="tabs" role="tablist"><button type="button" role="tab" data-v="se" aria-selected="true">Sergio Estepa</button><button type="button" role="tab" data-v="sc" aria-selected="false">Ser Closer</button></div></nav>
+<nav class="w"><div class="tabs" role="tablist"><button type="button" role="tab" data-v="se" aria-selected="true">Sergio Estepa</button><button type="button" role="tab" data-v="sc" aria-selected="false">Ser Closer</button><button type="button" role="tab" data-v="sv" aria-selected="false">Subvencionamos</button></div></nav>
 <div id="vse">
 <header class="w">
 <h1 id="title">Vista general del embudo</h1>
@@ -113,23 +113,42 @@ td.a{color:var(--acc);font-weight:700}
 <div class="scroll fix"><table id="adt"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Coste por venta</th><th>Carencias</th><th>Ingreso</th><th>ROAS</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
-<div id="vsc" hidden>
+<div id="vsc" class="acct" hidden>
 <header class="w">
-<h1 id="sctt">Ser Closer</h1>
-<p class="sub" id="scl">Cargando Meta Ads y el sheet de la masterclass…</p>
+<h1 class="hdl" id="sctt">Ser Closer</h1>
+<p class="sub hdl" id="scl">Cargando…</p>
 <form class="flt" id="scf" onsubmit="return false">
-<label>Período<select class="per" id="sper"><option value="all">Todo el historial</option><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="hy">Hoy y ayer</option><option value="l7">Últimos 7 días</option><option value="l14">Últimos 14 días</option><option value="l28">Últimos 28 días</option><option value="l30">Últimos 30 días</option><option value="tw">Esta semana</option><option value="lw">La semana pasada</option><option value="tm">Este mes</option><option value="lm">El mes pasado</option><option value="custom" hidden>Personalizado</option></select></label>
-<label>Desde<input type="date" id="sd1" min="2026-11-01"></label>
-<label>Hasta<input type="date" id="sd2" min="2026-11-01"></label>
-<div class="fw">Campaña<details class="ms" id="scd"><summary id="scs">Todas las campañas</summary><div class="msp" id="scp"></div></details></div>
+<label>Período<select class="per" id="scper"><option value="all">Todo el historial</option><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="hy">Hoy y ayer</option><option value="l7">Últimos 7 días</option><option value="l14">Últimos 14 días</option><option value="l28">Últimos 28 días</option><option value="l30">Últimos 30 días</option><option value="tw">Esta semana</option><option value="lw">La semana pasada</option><option value="tm">Este mes</option><option value="lm">El mes pasado</option><option value="custom" hidden>Personalizado</option></select></label>
+<label>Desde<input type="date" id="scd1" min="2026-11-01"></label>
+<label>Hasta<input type="date" id="scd2" min="2026-11-01"></label>
+<div class="fw">Campaña<details class="ms" id="sccd"><summary id="scs">Todas las campañas</summary><div class="msp" id="scp"></div></details></div>
 </form>
 <div class="st"><span><span class="dot" id="scdot"></span><span id="scfresh"></span></span></div>
 </header>
 <section class="w"><div class="grid" id="sck"></div></section>
 <section class="w ads" id="scA" style="padding-bottom:48px" hidden>
 <h2>Desglose por anuncio</h2>
-<p class="sub">El gasto, los clics y los seguidores son de Meta; los registros salen del sheet de la masterclass (por el anuncio de la URL). Si una campaña no carga leads en el sheet, se usan los leads de Meta.</p>
-<div class="scroll fix"><table id="sctab"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Registros</th><th>Coste por registro</th><th>Clics en el enlace</th><th>Coste por clic</th><th>Seguidores nuevos</th><th>Coste por seguidor</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">El gasto y los clics son de Meta; los registros salen del sheet de la masterclass (por el anuncio de la URL). Si una campaña no carga leads en el sheet, se usan los leads de Meta.</p>
+<div class="scroll fix"><table id="sctab"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Registros</th><th>Coste por registro</th><th>Clics en el enlace</th><th>Coste por clic</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+<div id="vsv" class="acct" hidden>
+<header class="w">
+<h1 class="hdl" id="svtt">Subvencionamos</h1>
+<p class="sub hdl" id="svl">Cargando…</p>
+<form class="flt" id="svf" onsubmit="return false">
+<label>Período<select class="per" id="svper"><option value="all">Todo el historial</option><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="hy">Hoy y ayer</option><option value="l7">Últimos 7 días</option><option value="l14">Últimos 14 días</option><option value="l28">Últimos 28 días</option><option value="l30">Últimos 30 días</option><option value="tw">Esta semana</option><option value="lw">La semana pasada</option><option value="tm">Este mes</option><option value="lm">El mes pasado</option><option value="custom" hidden>Personalizado</option></select></label>
+<label>Desde<input type="date" id="svd1" min="2026-11-01"></label>
+<label>Hasta<input type="date" id="svd2" min="2026-11-01"></label>
+<div class="fw">Campaña<details class="ms" id="svcd"><summary id="svs">Todas las campañas</summary><div class="msp" id="svp"></div></details></div>
+</form>
+<div class="st"><span><span class="dot" id="svdot"></span><span id="svfresh"></span></span></div>
+</header>
+<section class="w"><div class="grid" id="svk"></div></section>
+<section class="w ads" id="svA" style="padding-bottom:48px" hidden>
+<h2>Desglose por anuncio</h2>
+<p class="sub">El gasto y los clics son de Meta; los leads salen del sheet KIT DIGITAL (por campaña y anuncio). Si una campaña no carga leads en el sheet, se usan los leads de Meta.</p>
+<div class="scroll fix"><table id="svtab"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Clics en el enlace</th><th>Coste por clic</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
 <script>
@@ -348,71 +367,68 @@ let tmr=null;
 async function refresh(){clearTimeout(tmr);let ok=false;try{applyRaw(await loadLive(),true);note('');ok=!FAILED.length}catch(e){applyRaw(raw&&raw['Datos Meta!A2:A']?raw:SNAP,false)}tmr=setTimeout(refresh,ok?10*60e3:60e3)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 refresh();
-// ---------- Ser Closer ----------
-const SC_SHEET='1V8H2N1LHNgbJBsLI8CIYnH8FJhu8_rRpeiFjpVyCUYM',SC_START='2026-11-01';
-let SCM=[],SCL=[],SCST={},SCMAX=SC_START,SCAT=0,SCERR='',SCLERR='',SCINIT=false;const SFC=new Set();
-const scCampName={'120251468067240762':'23 Dic / Landing / masterclass-gratuita-en-vivo','120251200993870762':'7 Dic / Seguidores / trafico ig','120250907448750762':'17 Nov / Landing / masterclass-gratuita-en-vivo'};
-async function scLoad(){
- const jobs=[fetch('/api/sercloser?since='+SC_START,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);SCM=j.rows;SCST=j.status||{};SCAT=Date.now();SCERR=''}).catch((e)=>{SCERR=String(e.message||e)}),
-  gvTry2().then((v)=>{SCL=v;SCLERR=''}).catch((e)=>{SCLERR=String(e.message||e)})];
- await Promise.all(jobs);
- SCM.forEach((r)=>{scCampName[r[1]]=r[2]});
- SCMAX=[todayM()].concat(SCM.map((r)=>r[0])).reduce((m,d)=>d>m?d:m,SC_START);
- $('sd1').max=SCMAX;$('sd2').max=SCMAX;
- if(!SCINIT){SCINIT=true;$('sper').value='tm';const [a,b]=presetRange('tm',SC_START,SCMAX);$('sd1').value=a;$('sd2').value=b}
- else if($('sper').value!=='custom'){const [a,b]=presetRange($('sper').value,SC_START,SCMAX);$('sd1').value=a;$('sd2').value=b}
- scFill();scRender();
- $('scdot').className='dot '+(SCERR||SCLERR?'warn':'ok');
- $('scfresh').textContent=(SCERR?(/permission|#200/.test(SCERR)?'Falta darle acceso a la cuenta de Ser Closer al usuario del sistema del token: por ahora no hay gasto de Meta. ':'No se pudo leer Meta Ads ('+SCERR+'). '):'Gasto de Meta Ads en vivo ('+hm(SCAT)+'). ')+(SCLERR?'No se pudo leer el sheet de la masterclass ('+SCLERR+').':'Registros en vivo desde el sheet de la masterclass. Se vuelve a leer sola cada 10 minutos.')}
-// solo fecha y URL (columnas A y F): sin nombres, teléfonos ni mails
-async function gvTry2(){const get=()=>gv('Leads','',SC_SHEET,'select A,F');let v;try{v=await get()}catch(_){await new Promise((r)=>setTimeout(r,3000));v=await get()}
- return v.map((x)=>{const m=String(x[0]||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;const d=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
-  const u=String(x[1]||''),g=(k)=>{const mm=u.match(new RegExp('[?&]'+k+'=([^&#]+)'));return mm?decodeURIComponent(mm[1]):''};return [d,g('utm_campaign'),g('utm_content')]}).filter(Boolean)}
-const scAct=(id)=>(SCST[id]||'Apagada')==='Activa';
-const scBadge=(id)=>{if(!(id in SCST))return '';const a=scAct(id);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
-function scCamps(){const t={};SCM.forEach((r)=>{t[r[1]]=(t[r[1]]||0)+r[6]});SCL.forEach((r)=>{if(r[1]&&!(r[1] in t))t[r[1]]=0});
- return Object.keys(t).filter((id)=>t[id]>0||SCL.some((r)=>r[1]===id)).sort((a,b)=>(scAct(b)-scAct(a))||t[b]-t[a])}
-function scFill(){const ids=scCamps();[...SFC].forEach((v)=>{if(!ids.includes(v))SFC.delete(v)});
- $('scp').innerHTML=head+ids.map((id)=>box(id,e(scCampName[id]||('Campaña '+id)),SFC.has(id),scBadge(id))).join('');
- $('scs').textContent=sumTxt(SFC,'Todas las campañas',(v)=>scCampName[v]||v,'campañas')}
-function scAgg(a,b,byAd){const SHEETC=new Set(SCL.map((r)=>r[1]).filter(Boolean));const ok=(id)=>!SFC.size||SFC.has(id);
- const T={g:0,l:0,f:0,k:0},D={},C={};const z4=()=>({g:0,l:0,f:0,k:0});
- const add=(d,cid,ad,o)=>{if(d<a||d>b||!ok(cid))return;for(const k in o)T[k]+=o[k];if(D[d])for(const k in o)D[d][k]+=o[k];
-  if(byAd){const c=C[cid]||(C[cid]={t:z4(),ads:{}});const x=c.ads[ad]||(c.ads[ad]=z4());for(const k in o){c.t[k]+=o[k];x[k]+=o[k]}}};
- return {T,D,C,init(days){days.forEach((d)=>D[d]=z4())},run(){
-  SCM.forEach((r)=>add(r[0],r[1],r[3],{g:r[6],l:SHEETC.has(r[1])?0:r[7],f:r[8],k:r[9]}));
-  SCL.forEach((r)=>add(r[0],r[1]||'',r[2]||'',{l:1}))}}}
-const scAdName={};
-function scRender(){if($('vsc').hidden)return;
- let d1=$('sd1').value||SC_START,d2=$('sd2').value||SCMAX;if(d1>d2)[d1,d2]=[d2,d1];
- SCM.forEach((r)=>{scAdName[r[3]]={n:r[4],s:r[5]}});
- const days=[];for(let t=d1;t<=d2;t=addD(t,1))days.push(t);
- const A=scAgg(d1,d2,true);A.init(days);A.run();const T=A.T;
- const [p1,p2]=prevRange(d1,days.length);const Pa=scAgg(p1,p2,false);Pa.run();const P=Pa.T;
- const qq=(a,b)=>b?a/b:null,day=(k)=>days.map((d)=>A.D[d][k]);
- const cum=(fn)=>{const t={g:0,l:0,f:0,k:0};return days.map((d)=>{for(const k in t)t[k]+=A.D[d][k];return fn(t)})};
- const cmpS=(c,p,dir)=>cmpTxt(c,p,dir,p1,p2,SC_START);
- const K=[['Inversión',eur(T.g),day('g'),'#f472b6',T.g,P.g,0],['Registros',n(T.l),day('l'),'#34d399',T.l,P.l,1],['Coste por registro',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',qq(T.g,T.l),qq(P.g,P.l),-1],
-  ['Clics en el enlace',n(T.k),day('k'),'#fb923c',T.k,P.k,1],['Coste por clic',eur(q(T.g,T.k)),cum((t)=>q(t.g,t.k)),'#fb923c',qq(T.g,T.k),qq(P.g,P.k),-1],
-  ['Seguidores nuevos',n(T.f),day('f'),'#a78bfa',T.f,P.f,1],['Coste por seguidor',eur(q(T.g,T.f)),cum((t)=>q(t.g,t.f)),'#a78bfa',qq(T.g,T.f),qq(P.g,P.f),-1]];
- $('sck').innerHTML=K.map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpS(cv,pv,dir)+spark(sv,col)+'</div>').join('');
- const nm=SFC.size===1?(scCampName[[...SFC][0]]||'1 campaña'):SFC.size?SFC.size+' campañas elegidas':'todas las campañas';
- $('sctt').textContent=n(T.l)+(T.l===1?' registro':' registros')+' con '+eur0(T.g)+' de inversión en Meta';
- $('scl').textContent='Ser Closer, del '+fd(d1)+' al '+fd(d2)+', '+nm+': coste por registro '+eur(q(T.g,T.l))+', '+n(T.f)+' seguidores nuevos.';
- $('scA').hidden=!SFC.size;if(!SFC.size)return;
- const cells=(t)=>'<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.k)+'</td><td>'+eur(q(t.g,t.k))+'</td><td>'+n(t.f)+'</td><td>'+eur(q(t.g,t.f))+'</td>';
- const html=Object.keys(A.C).map((cid)=>{const c=A.C[cid];const keys=Object.keys(c.ads).sort((x,y)=>c.ads[y].g-c.ads[x].g||c.ads[y].l-c.ads[x].l);
-  return '<tr class="cmp"><td>'+e(scCampName[cid]||(cid?'Campaña '+cid:'Sin campaña en la URL'))+(cid?scBadge(cid):'')+'<small>total de la campaña</small></td>'+cells(c.t)+'</tr>'+keys.map((k)=>{const a=scAdName[k];return '<tr><td>'+(a?e(a.n)+'<small>conjunto: '+e(a.s)+'</small>':k?'Anuncio '+e(k)+'<small>sin gasto en el rango</small>':'Sin anuncio en la URL')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('');
- document.querySelector('#sctab tbody').innerHTML=html+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>'}
-$('scp').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?SFC.add(t.value):SFC.delete(t.value);scFill();scRender()});
-$('scp').addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();SFC.clear();scFill();scRender()});
-$('sper').addEventListener('change',()=>{const p=$('sper').value;if(p==='custom')return;const [a,b]=presetRange(p,SC_START,SCMAX);$('sd1').value=a;$('sd2').value=b;scRender()});
-['sd1','sd2'].forEach((id)=>$(id).addEventListener('change',()=>{$('sper').value='custom';scRender()}));
-let sctmr=null;async function scRefresh(){clearTimeout(sctmr);await scLoad();sctmr=setTimeout(scRefresh,(SCERR||SCLERR)?60e3:10*60e3)}
+// ---------- Pestañas por cuenta (Ser Closer, Subvencionamos) ----------
+const ACCT={};
+function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={M:[],L:[],ST:{},MAX:c.start,AT:0,ERR:'',LERR:'',init:false,F:new Set(),cur:'EUR',name:Object.assign({},c.names),ad:{}};
+ let mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+ const money=(v)=>v==null?'—':mf.format(v);
+ async function sheet(){const r=await fetch('/api/leads?acc='+c.acc,{cache:'no-store'});const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);return j.rows}
+ async function load(){
+  await Promise.all([fetch('/api/cuenta?acc='+c.acc+'&since='+c.start,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);st.M=j.rows;st.ST=j.status||{};st.AT=Date.now();st.ERR='';if(j.currency&&j.currency!==st.cur){st.cur=j.currency;mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st.cur,minimumFractionDigits:2,maximumFractionDigits:2})}}).catch((e)=>{st.ERR=String(e.message||e)}),
+   sheet().then((v)=>{st.L=v;st.LERR=''}).catch((e)=>{st.LERR=String(e.message||e)})]);
+  st.M.forEach((r)=>{st.name[r[1]]=r[2];st.ad[r[3]]={n:r[4],s:r[5]}});
+  st.MAX=[todayM()].concat(st.M.map((r)=>r[0])).reduce((m,d)=>d>m?d:m,c.start);$$('d1').max=st.MAX;$$('d2').max=st.MAX;
+  const pv=st.init?$$('per').value:'tm';if(!st.init){st.init=true;$$('per').value='tm'}
+  if(pv!=='custom'){const [a,b]=presetRange(pv,c.start,st.MAX);$$('d1').value=a;$$('d2').value=b}
+  fill();render();
+  $$('dot').className='dot '+(st.ERR||st.LERR?'warn':'ok');
+  $$('fresh').textContent=(st.ERR?(/permission|#200/.test(st.ERR)?'Falta darle acceso a esta cuenta publicitaria al usuario del sistema del token: por ahora no hay gasto de Meta. ':'No se pudo leer Meta Ads ('+st.ERR+'). '):'Gasto de Meta Ads en vivo ('+hm(st.AT)+'). ')+(st.LERR?'No se pudo leer '+c.sheetName+' ('+st.LERR+').':c.reg+' en vivo desde '+c.sheetName+'. Se vuelve a leer sola cada 10 minutos.')}
+ const act=(id)=>(st.ST[id]||'Apagada')==='Activa';
+ const bdg=(id)=>{if(!(id in st.ST))return '';const a=act(id);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
+ function camps(){const t={};st.M.forEach((r)=>{t[r[1]]=(t[r[1]]||0)+r[6]});st.L.forEach((r)=>{if(r[1]&&!(r[1] in t))t[r[1]]=0});
+  return Object.keys(t).filter((id)=>t[id]>0||st.L.some((r)=>r[1]===id)).sort((a,b)=>(act(b)-act(a))||t[b]-t[a])}
+ function fill(){const ids=camps();[...st.F].forEach((v)=>{if(!ids.includes(v))st.F.delete(v)});
+  $$('p').innerHTML=head+ids.map((id)=>box(id,e(st.name[id]||('Campaña '+id)),st.F.has(id),bdg(id))).join('');
+  $$('s').textContent=sumTxt(st.F,'Todas las campañas',(v)=>st.name[v]||v,'campañas')}
+ function agg(a,b,byAd,days){const SHEETC=new Set(st.L.map((r)=>r[1]).filter(Boolean)),ok=(id)=>!st.F.size||st.F.has(id),z4=()=>({g:0,l:0,f:0,k:0});
+  const T=z4(),D={},C={};(days||[]).forEach((d)=>D[d]=z4());
+  const add=(d,cid,ad,o)=>{if(d<a||d>b||!ok(cid))return;for(const k in o)T[k]+=o[k];if(D[d])for(const k in o)D[d][k]+=o[k];
+   if(byAd){const cc=C[cid]||(C[cid]={t:z4(),ads:{}});const x=cc.ads[ad]||(cc.ads[ad]=z4());for(const k in o){cc.t[k]+=o[k];x[k]+=o[k]}}};
+  st.M.forEach((r)=>add(r[0],r[1],r[3],{g:r[6],l:SHEETC.has(r[1])?0:r[7],f:r[8],k:r[9]}));
+  st.L.forEach((r)=>add(r[0],r[1]||'',r[2]||'',{l:1}));return {T,D,C}}
+ function render(){if($('v'+P).hidden)return;
+  let d1=$$('d1').value||c.start,d2=$$('d2').value||st.MAX;if(d1>d2)[d1,d2]=[d2,d1];
+  const days=[];for(let t=d1;t<=d2;t=addD(t,1))days.push(t);
+  const A=agg(d1,d2,true,days),T=A.T,[p1,p2]=prevRange(d1,days.length),P0=agg(p1,p2,false).T;
+  const qq=(a,b)=>b?a/b:null,day=(k)=>days.map((d)=>A.D[d][k]);
+  const cum=(fn)=>{const t={g:0,l:0,f:0,k:0};return days.map((d)=>{for(const k in t)t[k]+=A.D[d][k];return fn(t)})};
+  const cs=(x,y,dir)=>cmpTxt(x,y,dir,p1,p2,c.start),r1=c.reg1;
+  const K=[['Inversión',money(T.g),day('g'),'#f472b6',T.g,P0.g,0],[c.reg,n(T.l),day('l'),'#34d399',T.l,P0.l,1],['Coste por '+r1,money(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',qq(T.g,T.l),qq(P0.g,P0.l),-1],
+   ['Clics en el enlace',n(T.k),day('k'),'#fb923c',T.k,P0.k,1],['Coste por clic',money(q(T.g,T.k)),cum((t)=>q(t.g,t.k)),'#fb923c',qq(T.g,T.k),qq(P0.g,P0.k),-1]];
+  const nf0=c.noFollows?['Seguidores nuevos','Coste por seguidor'].map((l)=>'<div class="kc"><span>'+l+'</span><b>—</b><small>Meta no le envía este dato a la app</small></div>').join(''):'';
+  $$('k').innerHTML=K.map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cs(cv,pv,dir)+spark(sv,col)+'</div>').join('')+nf0;
+  $$('A').hidden=!st.F.size;if(!st.F.size)return;
+  const cells=(t)=>'<td>'+money(t.g)+'</td><td>'+n(t.l)+'</td><td>'+money(q(t.g,t.l))+'</td><td>'+n(t.k)+'</td><td>'+money(q(t.g,t.k))+'</td>';
+  const html=Object.keys(A.C).map((cid)=>{const cc=A.C[cid];const keys=Object.keys(cc.ads).sort((x,y)=>cc.ads[y].g-cc.ads[x].g||cc.ads[y].l-cc.ads[x].l);
+   return '<tr class="cmp"><td>'+e(st.name[cid]||(cid?'Campaña '+cid:'Sin campaña identificada'))+(cid?bdg(cid):'')+'<small>total de la campaña</small></td>'+cells(cc.t)+'</tr>'+keys.map((k)=>{const a=st.ad[k];return '<tr><td>'+(a?e(a.n)+'<small>conjunto: '+e(a.s)+'</small>':k?'Anuncio '+e(k)+'<small>sin gasto en el rango</small>':'Sin anuncio identificado')+'</td>'+cells(cc.ads[k])+'</tr>'}).join('')}).join('');
+  $$('tab').querySelector('tbody').innerHTML=html+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>'}
+ $$('p').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?st.F.add(t.value):st.F.delete(t.value);fill();render()});
+ $$('p').addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();st.F.clear();fill();render()});
+ $$('per').addEventListener('change',()=>{const p=$$('per').value;if(p==='custom')return;const [a,b]=presetRange(p,c.start,st.MAX);$$('d1').value=a;$$('d2').value=b;render()});
+ ['d1','d2'].forEach((id)=>$$(id).addEventListener('change',()=>{$$('per').value='custom';render()}));
+ let tm=null;async function refresh(){clearTimeout(tm);await load();tm=setTimeout(refresh,(st.ERR||st.LERR)?60e3:10*60e3)}
+ return {st,render,show(){if(!st.init)refresh();else render()}}}
+// Los leads llegan de /api/leads: solo fecha, campaña y anuncio
+ACCT.sc=makeAcct({P:'sc',acc:'sc',start:'2026-11-01',sheetName:'el sheet de la masterclass',reg:'Registros',reg1:'registro',noFollows:true,
+ names:{'120251468067240762':'23 Dic / Landing / masterclass-gratuita-en-vivo','120251200993870762':'7 Dic / Seguidores / trafico ig','120250907448750762':'17 Nov / Landing / masterclass-gratuita-en-vivo'}});
+ACCT.sv=makeAcct({P:'sv',acc:'sv',start:'2026-11-01',sheetName:'el sheet KIT DIGITAL',reg:'Leads',reg1:'lead',
+ names:{'120249830567710353':'KIT CP 26.11'}});
+const VIEWS={se:'vse',sc:'vsc',sv:'vsv'};
 document.querySelectorAll('.tabs [data-v]').forEach((b)=>b.addEventListener('click',()=>{const v=b.dataset.v;
  document.querySelectorAll('.tabs [data-v]').forEach((x)=>x.setAttribute('aria-selected',String(x===b)));
- $('vse').hidden=v!=='se';$('vsc').hidden=v!=='sc';try{history.replaceState(null,'',v==='sc'?'#sercloser':location.pathname)}catch(_){}
- if(v==='sc'){if(!SCINIT)scRefresh();else scRender()}else render()}));
-if(location.hash==='#sercloser')document.querySelector('.tabs [data-v="sc"]').click();
+ Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==v});
+ try{history.replaceState(null,'',v==='se'?location.pathname:'#'+({sc:'sercloser',sv:'subvencionamos'})[v])}catch(_){}
+ if(ACCT[v])ACCT[v].show();else render()}));
+{const h={'#sercloser':'sc','#subvencionamos':'sv'}[location.hash];if(h)document.querySelector('.tabs [data-v="'+h+'"]').click()}
 </script>
 </body></html>

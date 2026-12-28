@@ -98,6 +98,7 @@ td.a{color:var(--acc);font-weight:700}
 </form>
 <div class="st"><span><span class="dot" id="dot"></span><span id="fresh"></span></span></div>
 <p class="msg" id="msg" hidden></p>
+<p class="msg" id="prov" hidden></p>
 </header>
 <section class="w" id="secK">
 <div class="grid" id="kpis"></div>
@@ -110,7 +111,7 @@ td.a{color:var(--acc);font-weight:700}
 <section class="w ads" id="secA" style="padding-bottom:48px">
 <h2>Desglose por anuncio</h2>
 <p class="sub" id="adsub">Cada campaña con sus anuncios, en el rango y los filtros elegidos. El gasto y los leads de formulario son de Meta; los leads de las webs y las citas salen de los Excel. Las citas van por el día de la cita.</p>
-<div class="scroll fix"><table id="adt"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Ventas carencia</th><th>Coste por venta</th><th>Carencias</th><th>Ingreso</th><th>ROAS</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll fix"><table id="adt"><thead><tr><th>Campaña y anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Ventas carencia</th><th>Coste por venta</th><th>Carencias</th><th>Ingreso</th><th>ROAS (solo captación)</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
 <div id="vsc" class="acct" hidden>
@@ -204,6 +205,11 @@ function build(raw){const out=[];ADN={};
  raw.citas.leads.forEach(([d,cn,ad,k])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,k,0,0,0,0,0,0,ad])});
  raw.citas.citas.forEach(([d,cn,ad,sf,a,s,v,w,c])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,0,a,s,v,w,c,0,sf?'sf':ad])});
  return out}
+// Compradores de diciembre sin formulario: [día de la cita, columna en citas (6 venta, 7 venta carencia, 8 carencia), cuántos].
+// Diciembre es provisional hasta que los 8 estén cargados en la pestaña "Sin formulario".
+const FALTAN=[['2026-12-01',7,2],['2026-12-02',7,1],['2026-12-07',6,1],['2026-12-09',7,1],['2026-12-10',6,1],['2026-12-15',8,1],['2026-12-17',6,1]];
+function provisional(d1,d2){const tot=FALTAN.reduce((t,f)=>t+f[2],0),ub=FALTAN.reduce((t,[d,k,c])=>t+Math.min(c,raw.citas.citas.reduce((s,r)=>s+(r[3]&&r[0]===d?r[k]:0),0)),0);
+ const on=ub<tot&&d1<='2026-12-31'&&d2>='2026-12-01';$('prov').hidden=!on;if(on)$('prov').textContent='Diciembre es provisional: faltan ubicar '+(tot-ub)+' de '+tot+' compradores que no están en los Excel de leads. Agendas, asistencias, ventas, ingreso y ROAS pueden cambiar.'}
 function setMax(){MAX=ROWS.reduce((m,r)=>r[0]>m?r[0]:m,START);if(MAX>todayM())MAX=todayM();$('d1').max=MAX;$('d2').max=MAX;if(!$('d2').value||$('d2').value>MAX||$('d2').dataset.auto!=='0')$('d2').value=MAX}
 let EST={},ONLY=false;
 function estado(nm){if(EST[nm])return EST[nm];const lim=new Date(MAX+'T12:00:00Z');lim.setUTCDate(lim.getUTCDate()-1);const l=iso(lim);const si=SEG.indexOf(nm);if(si>=0)return SROWS.some((r)=>r[1]===si&&r[0]>=l&&r[2]>0)?'Activa':'Apagada';const i=LEAD.findIndex((c)=>c.n===nm);return ROWS.some((r)=>r[1]===i&&r[0]>=l&&r[3]>0)?'Activa':'Apagada'}
@@ -250,7 +256,7 @@ function spark(vals,col){const w=200,h=40,m=Math.max(...vals.map((v)=>Math.abs(v
  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+vals.map((v,i)=>{if(v==null)return '';const bh=Math.max(Math.abs(v)/m*sc*0.95,v?1.5:0);return '<rect x="'+(i*bw+bw*0.12)+'" width="'+(bw*0.76)+'" y="'+(v<0?base:base-bh)+'" height="'+bh+'" fill="'+(v<0?'var(--dn)':col)+'"/>'}).join('')+'</svg>'}
 function render(){
  if(!ROWS.length)return;
- let d1=$('d1').value||START,d2=$('d2').value||MAX;if(d1>d2)[d1,d2]=[d2,d1];
+ let d1=$('d1').value||START,d2=$('d2').value||MAX;if(d1>d2)[d1,d2]=[d2,d1];provisional(d1,d2);
  const selC=[...FC],leadC=selC.filter((v)=>v[0]!=='s').map(Number),segC=selC.filter((v)=>v[0]==='s').map((v)=>+v.slice(1)),fe=[...FE];
  const segMode=selC.length?!leadC.length:(fe.length>0&&fe.every((g)=>g==='Seguidores')),showSeg=selC.length?segC.length>0:(!fe.length||fe.includes('Seguidores')),segOnly=selC.length?new Set(segC):null;
  const pick=selC.length>0||fe.length>0;
@@ -265,14 +271,14 @@ function render(){
  const PI=ing(P);
  const I=ing(T),nm=(leadC.length===1?LEAD[leadC[0]].n:leadC.length?leadC.length+' campañas elegidas':fe.length===1?'embudo '+fe[0]:fe.length?'embudos '+fe.filter((g)=>g!=='Seguidores').join(', '):'todos los embudos')+(FBM.size===1&&leadC.length!==1?', BM '+[...FBM][0]:'')+(ONLY&&leadC.length!==1?' (solo campañas activas)':'');
  $('title').textContent=eur0(I)+' vendidos con '+eur0(T.g)+' de inversión en Meta';
- $('lede').textContent='Del '+fd(d1)+' al '+fd(d2)+', '+nm+': '+n(T.l)+' leads, '+n(T.a)+' agendas, '+n(T.s)+' asistieron, '+n(T.v)+(T.v===1?' venta directa':' ventas directas')+', '+n(T.w)+(T.w===1?' venta carencia':' ventas carencia')+' y '+n(T.c)+(T.c===1?' carencia':' carencias')+'. ROAS '+x(q(I,T.k))+'.';
+ $('lede').textContent='Del '+fd(d1)+' al '+fd(d2)+', '+nm+': '+n(T.l)+' leads, '+n(T.a)+' agendas, '+n(T.s)+' asistieron, '+n(T.v)+(T.v===1?' venta directa':' ventas directas')+', '+n(T.w)+(T.w===1?' venta carencia':' ventas carencia')+' y '+n(T.c)+(T.c===1?' carencia':' carencias')+'. ROAS de captación '+x(q(I,T.k))+'.';
  const day=(k)=>days.map((d)=>byDay[d][k]);
  const cum=(fn)=>{const t=z();return days.map((d)=>{for(const k in t)t[k]+=byDay[d][k];return fn(t)})};
  const qq=(a,b)=>b?a/b:null;
  const K=[['Inversión',eur(T.g),day('g'),'#f472b6',0,T.g,P.g,0],['Leads',n(T.l),day('l'),'#34d399',0,T.l,P.l,1],['Agenda',n(T.a),day('a'),'#fb923c',0,T.a,P.a,1],['Asistencia',n(T.s),day('s'),'#fb923c',0,T.s,P.s,1],
  ['Ventas directas',n(T.v),day('v'),'var(--acc)',1,T.v,P.v,1],['Ventas carencia',n(T.w),day('w'),'var(--acc)',1,T.w,P.w,1],['Coste por venta',eur(q(T.k,ven(T))),cum((t)=>q(t.k,ven(t))),'#f472b6',1,qq(T.k,ven(T)),qq(P.k,ven(P)),-1],['Carencias',n(T.c),day('c'),'#fbbf24',1,T.c,P.c,1],
  ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',0,qq(T.g,T.l),qq(P.g,P.l),-1],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6',0,qq(T.g,T.a),qq(P.g,P.a),-1],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c',0,qq(T.g,T.s),qq(P.g,P.s),-1],
- ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1,I,PI,1],['ROAS',x(q(I,T.k)),cum((t)=>q(ing(t),t.k)),'#a78bfa',1,qq(I,T.k),qq(PI,P.k),1]];
+ ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1,I,PI,1],['ROAS (solo captación)',x(q(I,T.k)),cum((t)=>q(ing(t),t.k)),'#a78bfa',1,qq(I,T.k),qq(PI,P.k),1]];
  $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>').join('');
  renderAds(d1,d2,keep);
 }

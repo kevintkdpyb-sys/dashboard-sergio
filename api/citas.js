@@ -45,15 +45,15 @@ module.exports = async (req, res) => {
   const falta = Object.keys(E).filter((k) => !E[k]);
   if (falta.length) { res.status(503).json({ error: 'Falta SHEET_' + falta.join(', SHEET_') + ' en Vercel' }); return; }
   try {
-    const formTq = 'select B,C,G,O', webTq = 'select A,E,H,I';
+    const form = ['B', 'C', 'G', 'O'], web = ['A', 'E', 'H', 'I'];
     const [base, vd, p1, p2, p3, p4, vsl, car, ...sf] = await Promise.all([
-      leer(E.VD, 'Base closers', 'select A,D,G'),
-      leer(E.VD, 'Hoja 1', formTq), leer(E.PF, 'Hoja 1', formTq), leer(E.PF, 'Hoja 2', formTq), leer(E.PF, 'Hoja 3', formTq),
-      leer(E.PF, 'Hoja 4', 'select B,C,G,N,O'),
-      leer(E.VSL, 'Leads', webTq), leer(E.CAR, 'Leads', webTq),
+      leer(E.VD, 'Base closers', ['A', 'D', 'G']),
+      leer(E.VD, 'Hoja 1', form), leer(E.PF, 'Hoja 1', form), leer(E.PF, 'Hoja 2', form), leer(E.PF, 'Hoja 3', form),
+      leer(E.PF, 'Hoja 4', ['B', 'C', 'G', 'N', 'O']),
+      leer(E.VSL, 'Leads', web), leer(E.CAR, 'Leads', web),
       ...Object.values(E).map(sinFormulario)
     ]);
-    if (!base.rows.length) throw new Error('"Base closers" llegó vacía');
+    if (![base, vd, p1, p2, p3, p4, vsl, car].every((h) => h.rows.length)) throw new Error('Una pestaña llegó vacía');
     const regs = [vd, p1, p2, p3, p4].flatMap((h) => h.rows.map(FORM))
       .concat([vsl, car].flatMap((h) => h.rows.map(LANDING)))
       .filter((x) => x.t).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
@@ -103,6 +103,8 @@ module.exports = async (req, res) => {
       leads: Object.entries(LS).map(([k, n]) => [...JSON.parse(k), n]),
       // [día de la cita, campaña, anuncio, 1 si viene de "Sin formulario", agendas, asistieron, ventas, ventas carencia, carencias]
       citas: Object.entries(CS).map(([k, o]) => [...JSON.parse(k), ...o]),
+      // Cómo se leyó cada Excel: 'privado' o 'enlace'
+      acceso: { VD: base.modo, PF: p4.modo, VSL: vsl.modo, CAR: car.modo },
       sinFormulario: { existe: tabs.length > 0, cargados: manual.size, encontrados: encontrados.size }
     });
   } catch (e) {

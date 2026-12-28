@@ -39,16 +39,16 @@ async function citasMasterclass(id) {
 const CFG = {
   // De la URL de la landing solo se usan los IDs de campaña y anuncio
   sc: { env: 'SHEET_SC', async read(id) {
-    const [h, citas] = await Promise.all([leer(id, 'Leads', 'select A,C,D,F'), citasMasterclass(id)]);
+    const [h, citas] = await Promise.all([leer(id, 'Leads', ['A', 'C', 'D', 'F']), citasMasterclass(id)]);
     const regs = h.rows.map((c) => ({ t: cuando(c[0]), tel: tel(c[1]), mail: c[2], url: String(c[3] || '') }))
       .filter((r) => r.t).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
     const p = (url, k) => digits((url.match(new RegExp('[?&]' + k + '=([^&#]+)')) || [])[1]);
-    return { rows: porPersona(regs).map((r) => [r.t.slice(0, 10), p(r.url, 'utm_campaign'), p(r.url, 'utm_content')]), citas };
+    return { rows: porPersona(regs).map((r) => [r.t.slice(0, 10), p(r.url, 'utm_campaign'), p(r.url, 'utm_content')]), citas, acceso: h.modo };
   } },
   // Fecha, anuncio y campaña; las filas sin campaña son pruebas
   sv: { env: 'SHEET_SV', async read(id) {
-    const h = await leer(id, 'Hoja 1', 'select B,C,G');
-    return { rows: h.rows.map((c) => [dia(c[0]), digits(c[2]), digits(c[1])]).filter((r) => r[0] && r[1]) };
+    const h = await leer(id, 'Hoja 1', ['B', 'C', 'G']);
+    return { rows: h.rows.map((c) => [dia(c[0]), digits(c[2]), digits(c[1])]).filter((r) => r[0] && r[1]), acceso: h.modo };
   } }
 };
 module.exports = async (req, res) => {

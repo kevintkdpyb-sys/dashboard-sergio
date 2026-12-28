@@ -202,7 +202,7 @@ function build(raw){const out=[];ADN={};
   let idx=byName[nm];if(idx!=null&&LEAD[idx].metaLeads)idx=null;
   if(idx==null){const k=LEAD.findIndex((c)=>c.ads&&c.ads.includes(ad));idx=k>=0?k:-1}
   if(idx>=0){const k=idx+'|'+d;HC[k]=(HC[k]||0)+1}
-  out.push([d,idx,idx>=0?LEAD[idx].emb:emb,0,1,pNum(r[3]),pNum(r[4]),pNum(r[5]),pNum(r[6]),ad])})});
+  out.push([d,idx,idx>=0?LEAD[idx].emb:emb,0,pNum(r[7])===1?0:1,pNum(r[3]),pNum(r[4]),pNum(r[5]),pNum(r[6]),ad])})});
  Object.keys(ML).forEach((k)=>{const extra=Math.round(ML[k]-(HC[k]||0));if(extra>0){const [i,d]=k.split('|');out.push([d,+i,LEAD[+i].emb,0,extra,0,0,0,0,'gap'])}});
  return out}
 function setMax(){MAX=ROWS.reduce((m,r)=>r[0]>m?r[0]:m,START);$('d1').max=MAX;$('d2').max=MAX;if(!$('d2').value||$('d2').value>MAX||$('d2').dataset.auto!=='0')$('d2').value=MAX}
@@ -346,7 +346,7 @@ let FAILED=[];
 async function loadLive(){
  const base=SRC==='live'&&raw&&raw['Datos Meta!A2:A']?raw:SNAP;const r={};FAILED=[];
  const jobs=[gvTry('Datos Meta','A1:K').then((dm)=>{[['A',0],['C',2],['D',3],['E',4],['F',5],['G',6],['J',9],['K',10]].forEach(([L,i])=>{r['Datos Meta!'+L+'2:'+L]=dm.map((x)=>[x[i]])})}).catch(()=>{FAILED.push('Datos Meta');Object.keys(base).filter((k)=>k.startsWith('Datos Meta!')).forEach((k)=>r[k]=base[k])})]
-  .concat(HOJAS.map(([t])=>gvTry(t,'G1:M').then((v)=>{r[t+'!G2:M']=v.filter((x)=>x[0])}).catch(()=>{FAILED.push(t);r[t+'!G2:M']=base[t+'!G2:M']||[]})))
+  .concat(HOJAS.map(([t])=>gvTry(t,'G1:N').then((v)=>{r[t+'!G2:M']=v.filter((x)=>x[0])}).catch(()=>{FAILED.push(t);r[t+'!G2:M']=base[t+'!G2:M']||[]})))
   .concat([gvTry('Campañas','D1:G').then((v)=>{const m={};v.forEach((x)=>{if(x[0]&&x[3])m[String(x[0]).trim()]=String(x[3]).trim()});if(Object.keys(m).length)EST=m}).catch(()=>{})]);
  await Promise.all(jobs);
  if(FAILED.length===HOJAS.length+1)throw new Error('sin conexión');

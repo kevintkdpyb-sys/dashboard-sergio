@@ -1,30 +1,54 @@
-// Leads de las pestañas extra: ?acc=sc|sv. Devuelve solo [fecha, campaña, anuncio].
+// Leads de las pestañas extra: ?acc=sc|sv. Devuelve solo [fecha, campaña, anuncio] y, en Ser Closer, las citas por día.
 // El ID de cada sheet está en las variables SHEET_SC y SHEET_SV de Vercel, nunca en el código:
 // los sheets tienen datos personales y este repositorio es público.
-const TZ = 'Europe/Madrid';
-function day(v) {
-  const s = String(v == null ? '' : v);
-  let m = s.match(/^Date\((\d+),(\d+),(\d+)/);
-  if (m) return `${m[1]}-${String(+m[2] + 1).padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-    const d = new Date(s);
-    if (!isNaN(d)) return d.toLocaleDateString('sv-SE', { timeZone: TZ });
-  }
-  return null;
-}
+const { leer, cuando, hoy, tel, resultado } = require('../lib/hojas');
 const digits = (v) => (String(v || '').match(/\d{6,}/) || [''])[0];
+const dia = (v) => cuando(v).slice(0, 10);
+
+// Una fila por persona: dos registros son de la misma si coinciden en teléfono o en correo. Vale el primero.
+function porPersona(rows) {
+  const padre = rows.map((_, i) => i), visto = {};
+  const raiz = (i) => { while (padre[i] !== i) i = padre[i]; return i; };
+  rows.forEach((r, i) => {
+    const mail = String(r.mail || '').trim().toLowerCase();
+    [r.tel && 't' + r.tel, mail && 'm' + mail].filter(Boolean).forEach((k) => {
+      if (visto[k] == null) visto[k] = i;
+      else { const a = raiz(i), b = raiz(visto[k]); padre[Math.max(a, b)] = Math.min(a, b); }
+    });
+  });
+  return rows.filter((_, i) => raiz(i) === i);
+}
+
+const DESDE = '2026-12-01', CAMP_DICIEMBRE = '120250907448750762'; // 17 Nov / Landing / masterclass-gratuita-en-vivo
+// "Citas masterclass": plataforma, fecha, calificación setter, calificación closer. null = la pestaña todavía no existe.
+async function citasMasterclass(id) {
+  const { head, rows } = await leer(id, 'Citas masterclass');
+  if (!/plataforma/i.test(head[0] || '') && !rows.some((r) => /masterclass/i.test(r[0] || ''))) return null;
+  const max = hoy(), out = {};
+  rows.forEach((r) => {
+    const d = dia(r[1]);
+    if (!d || d < DESDE || d > max || /ELIMINADO/i.test(r[2] || '')) return;
+    const k = JSON.stringify([d, d.startsWith('2026-12') ? CAMP_DICIEMBRE : '']);
+    const o = out[k] || (out[k] = [0, 0, 0]);
+    const [a, s, v] = resultado(r[3]);
+    o[0] += a; o[1] += s; o[2] += v;
+  });
+  return Object.entries(out).map(([k, o]) => [...JSON.parse(k), ...o]);
+}
+
 const CFG = {
-  // Fecha y URL de la landing; de la URL solo se usan los IDs de campaña y anuncio
-  sc: { env: 'SHEET_SC', tab: 'Leads', tq: 'select A,F', row: (c) => {
-    const p = (k) => digits((String(c[1] || '').match(new RegExp('[?&]' + k + '=([^&#]+)')) || [])[1]);
-    return [day(c[0]), p('utm_campaign'), p('utm_content')];
+  // De la URL de la landing solo se usan los IDs de campaña y anuncio
+  sc: { env: 'SHEET_SC', async read(id) {
+    const [h, citas] = await Promise.all([leer(id, 'Leads', 'select A,C,D,F'), citasMasterclass(id)]);
+    const regs = h.rows.map((c) => ({ t: cuando(c[0]), tel: tel(c[1]), mail: c[2], url: String(c[3] || '') }))
+      .filter((r) => r.t).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+    const p = (url, k) => digits((url.match(new RegExp('[?&]' + k + '=([^&#]+)')) || [])[1]);
+    return { rows: porPersona(regs).map((r) => [r.t.slice(0, 10), p(r.url, 'utm_campaign'), p(r.url, 'utm_content')]), citas };
   } },
   // Fecha, anuncio y campaña; las filas sin campaña son pruebas
-  sv: { env: 'SHEET_SV', tab: 'Hoja 1', tq: 'select B,C,G', row: (c) => {
-    const camp = digits(c[2]);
-    return [camp ? day(c[0]) : null, camp, digits(c[1])];
+  sv: { env: 'SHEET_SV', async read(id) {
+    const h = await leer(id, 'Hoja 1', 'select B,C,G');
+    return { rows: h.rows.map((c) => [dia(c[0]), digits(c[2]), digits(c[1])]).filter((r) => r[0] && r[1]) };
   } }
 };
 module.exports = async (req, res) => {
@@ -33,14 +57,9 @@ module.exports = async (req, res) => {
   const id = process.env[c.env];
   if (!id) { res.status(503).json({ error: 'Falta ' + c.env + ' en Vercel' }); return; }
   try {
-    const q = new URLSearchParams({ tqx: 'out:json', headers: '1', sheet: c.tab, tq: c.tq });
-    const t = await (await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?${q}`)).text();
-    const m = t.match(/setResponse\(([\s\S]*)\);?\s*$/);
-    const j = m ? JSON.parse(m[1]) : null;
-    if (!j || j.status === 'error') throw new Error('sin acceso');
-    const rows = j.table.rows.map((r) => c.row(r.c.map((x) => (x ? x.v : '')))).filter((r) => r[0]);
+    const out = await c.read(id);
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    res.status(200).json({ rows });
+    res.status(200).json(out);
   } catch (e) {
     res.status(502).json({ error: 'Google no devolvió el sheet' });
   }

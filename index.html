@@ -205,10 +205,10 @@ function build(raw){const out=[];ADN={};
  raw.citas.leads.forEach(([d,cn,ad,k])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,k,0,0,0,0,0,0,ad])});
  raw.citas.citas.forEach(([d,cn,ad,sf,a,s,v,w,c])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,0,a,s,v,w,c,0,sf?'sf':ad])});
  return out}
-// Compradores de diciembre sin formulario: [día de la cita, columna en citas (6 venta, 7 venta carencia, 8 carencia), cuántos].
+// Compradores de diciembre sin formulario: [día de la cita, cuántos]. No depende del resultado, que puede cambiar.
 // Diciembre es provisional hasta que los 8 estén cargados en la pestaña "Sin formulario".
-const FALTAN=[['2026-12-01',7,2],['2026-12-02',7,1],['2026-12-07',6,1],['2026-12-09',7,1],['2026-12-10',6,1],['2026-12-15',8,1],['2026-12-17',6,1]];
-function provisional(d1,d2){const tot=FALTAN.reduce((t,f)=>t+f[2],0),ub=FALTAN.reduce((t,[d,k,c])=>t+Math.min(c,raw.citas.citas.reduce((s,r)=>s+(r[3]&&r[0]===d?r[k]:0),0)),0);
+const FALTAN=[['2026-12-01',2],['2026-12-02',1],['2026-12-07',1],['2026-12-09',1],['2026-12-10',1],['2026-12-15',1],['2026-12-17',1]];
+function provisional(d1,d2){const tot=FALTAN.reduce((t,f)=>t+f[1],0),ub=FALTAN.reduce((t,[d,c])=>t+Math.min(c,raw.citas.citas.reduce((s,r)=>s+(r[3]&&r[0]===d?r[4]:0),0)),0);
  const on=ub<tot&&d1<='2026-12-31'&&d2>='2026-12-01';$('prov').hidden=!on;if(on)$('prov').textContent='Diciembre es provisional: faltan ubicar '+(tot-ub)+' de '+tot+' compradores que no están en los Excel de leads. Agendas, asistencias, ventas, ingreso y ROAS pueden cambiar.'}
 function setMax(){MAX=ROWS.reduce((m,r)=>r[0]>m?r[0]:m,START);if(MAX>todayM())MAX=todayM();$('d1').max=MAX;$('d2').max=MAX;if(!$('d2').value||$('d2').value>MAX||$('d2').dataset.auto!=='0')$('d2').value=MAX}
 let EST={},ONLY=false;

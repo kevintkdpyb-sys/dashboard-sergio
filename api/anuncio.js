@@ -3,8 +3,8 @@
 const CUENTAS = new Set(['1201445167657586', '1478475044265953', '1458105235453515', '1082789005495767']);
 const V = 'v21.0';
 const FORMATOS = {
-  ig: ['Instagram', 'INSTAGRAM_STANDARD'],
   fb: ['Facebook', 'MOBILE_FEED_STANDARD'],
+  ig: ['Instagram', 'INSTAGRAM_STANDARD'],
   historia: ['Historia', 'INSTAGRAM_STORY'],
   reel: ['Reel', 'INSTAGRAM_REELS']
 };

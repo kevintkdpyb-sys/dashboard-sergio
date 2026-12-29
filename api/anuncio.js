@@ -21,8 +21,7 @@ async function marco(id, formato) {
   const j = await graph(id + '/previews', { ad_format: formato });
   const m = String((j.data && j.data[0] && j.data[0].body) || '').match(/src="([^"]+)"/);
   const url = m ? m[1].replace(/&amp;/g, '&') : '';
-  try { const u = new URL(url); console.log('marco ' + u.origin + u.pathname + ' ' + [...u.searchParams.keys()]); } catch (e) { console.log('sin marco, largo ' + String((j.data && j.data[0] && j.data[0].body) || '').length); }
-  return /^https:\/\/www\.facebook\.com\/ads\//.test(url) && !/access_token/i.test(url) ? url : '';
+  return /^https:\/\/(www|business)\.facebook\.com\/ads\/api\/preview_iframe\.php\?/.test(url) && !/access_token/i.test(url) ? url : '';
 }
 function pagina(titulo, cuerpo) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -40,12 +39,12 @@ module.exports = async (req, res) => {
   const fin = (st, t) => res.status(st).send(pagina(t, `<h1>${esc(t)}</h1>`));
   if (!/^\d{8,20}$/.test(id)) return fin(400, 'Falta el anuncio');
   try {
-    const ad = await graph(id, { fields: 'name,account_id,preview_shareable_link,creative{instagram_permalink_url,effective_object_story_id}' });
+    const ad = await graph(id, { fields: 'name,account_id' });
     if (!CUENTAS.has(ad.account_id)) return fin(404, 'Anuncio no encontrado');
     const pedido = Object.prototype.hasOwnProperty.call(FORMATOS, req.query.f) ? req.query.f : null;
     let f = pedido, url = '';
     for (const k of pedido ? [pedido] : Object.keys(FORMATOS)) {
-      url = await marco(id, FORMATOS[k][1]).catch((e) => { console.log('error ' + id + ' ' + k + ': ' + e.message); return ''; });
+      url = await marco(id, FORMATOS[k][1]).catch((e) => { console.warn('Vista previa ' + id + ' ' + k + ': ' + e.message); return ''; });
       f = k;
       if (url) break;
     }

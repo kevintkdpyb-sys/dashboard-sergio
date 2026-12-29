@@ -20,14 +20,16 @@ function porPersona(rows) {
 }
 
 const DESDE = '2026-12-01', CAMP_DICIEMBRE = '120250907448750762'; // 17 Nov / Landing / masterclass-gratuita-en-vivo
-// "Citas masterclass": plataforma, fecha, calificación setter, calificación closer. null = la pestaña todavía no existe.
+// "Citas masterclass": plataforma, fecha, calificación setter, calificación closer. Cada fila es una agenda, sin quitar ninguna.
+// Está en su propio Excel (SHEET_MC). null = falta la variable o la pestaña.
 async function citasMasterclass(id) {
+  if (!id) return null;
   const { head, rows } = await leer(id, 'Citas masterclass');
   if (!/plataforma/i.test(head[0] || '') && !rows.some((r) => /masterclass/i.test(r[0] || ''))) return null;
   const max = hoy(), out = {};
   rows.forEach((r) => {
     const d = dia(r[1]);
-    if (!d || d < DESDE || d > max || /ELIMINADO/i.test(r[2] || '')) return;
+    if (!d || d < DESDE || d > max) return;
     const k = JSON.stringify([d, d.startsWith('2026-12') ? CAMP_DICIEMBRE : '']);
     const o = out[k] || (out[k] = [0, 0, 0]);
     const [a, s, v] = resultado(r[3]);
@@ -39,7 +41,7 @@ async function citasMasterclass(id) {
 const CFG = {
   // De la URL de la landing solo se usan los IDs de campaña y anuncio
   sc: { env: 'SHEET_SC', async read(id) {
-    const [h, citas] = await Promise.all([leer(id, 'Leads', ['A', 'C', 'D', 'F']), citasMasterclass(id)]);
+    const [h, citas] = await Promise.all([leer(id, 'Leads', ['A', 'C', 'D', 'F']), citasMasterclass(process.env.SHEET_MC)]);
     const regs = h.rows.map((c) => ({ t: cuando(c[0]), tel: tel(c[1]), mail: c[2], url: String(c[3] || '') }))
       .filter((r) => r.t).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
     const p = (url, k) => digits((url.match(new RegExp('[?&]' + k + '=([^&#]+)')) || [])[1]);

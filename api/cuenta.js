@@ -2,6 +2,7 @@
 // Usa la misma variable META_TOKEN que /api/meta. ?acc=sc|sv
 const ACCS = { sc: '1458105235453515', sv: '1082789005495767' };
 const { estadoAnuncios } = require('../lib/anuncios');
+const { previa } = require('../lib/previa');
 const V = 'v21.0';
 function act(list, types) {
   for (const t of types) { const a = (list || []).find((x) => x.action_type === t); if (a) return Number(a.value) || 0; }
@@ -12,6 +13,7 @@ function follows(list) {
 }
 module.exports = async (req, res) => {
   const token = process.env.META_TOKEN;
+  if (!token && await previa(req, res)) return;
   if (!token) { res.status(503).json({ error: 'Falta META_TOKEN en Vercel' }); return; }
   const ACC = ACCS[req.query.acc];
   if (!ACC) { res.status(400).json({ error: 'Cuenta desconocida' }); return; }

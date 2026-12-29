@@ -47,13 +47,24 @@ async function sinFormulario(id) {
   return rows.map((r) => ({ tel: tel(r[iT]), t: cuando(r[iF]), camp: String(r[iC] || '').trim(), ad: '' })).filter((x) => x.tel);
 }
 
+// Mes en que se cuenta cada venta carencia (el del pago de 1 €): pestaña "Ventas carencia" del sheet de métricas,
+// por fecha y hora de la cita. Las que no están anotadas cuentan en el mes anterior al de la cita.
+const METRICAS = '1jgd6AYupXYNu0UoykB9DirFP26OFS4bGpQ80sGZ3jtE';
+async function mesesCarencia() {
+  const { head, rows } = await leer(METRICAS, 'Ventas carencia');
+  if (!/^fecha y hora de la cita/i.test(head[0] || '')) throw new Error('Falta la pestaña Ventas carencia');
+  return new Map(rows.map((r) => [cuando(r[0]).slice(0, 16), String(r[1] || '').trim()]).filter((r) => r[0] && /^\d{4}-\d{2}$/.test(r[1])));
+}
+const mesAnterior = (d) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+
 module.exports = async (req, res) => {
   const E = { VD: process.env.SHEET_VD, PF: process.env.SHEET_PF, VSL: process.env.SHEET_VSL, CAR: process.env.SHEET_CAR };
   const falta = Object.keys(E).filter((k) => !E[k]);
   if (falta.length) { res.status(503).json({ error: 'Falta SHEET_' + falta.join(', SHEET_') + ' en Vercel' }); return; }
   try {
     const form = ['B', 'C', 'G', 'O'], web = ['A', 'E', 'H', 'I'];
-    const [base, vd, p1, p2, p3, p4, vsl, car, ...sf] = await Promise.all([
+    const [meses, base, vd, p1, p2, p3, p4, vsl, car, ...sf] = await Promise.all([
+      mesesCarencia(),
       leer(E.VD, 'Base closers', ['A', 'D', 'G']),
       leer(E.VD, 'Hoja 1', form), leer(E.PF, 'Hoja 1', form), leer(E.PF, 'Hoja 2', form), leer(E.PF, 'Hoja 3', form),
       leer(E.PF, 'Hoja 4', ['B', 'C', 'G', 'N', 'O']),
@@ -90,9 +101,9 @@ module.exports = async (req, res) => {
     const tabs = sf.filter(Boolean), manual = new Map();
     tabs.flat().sort((a, b) => (a.t < b.t ? -1 : 1)).forEach((x) => { if (!ultimo.has(x.tel)) manual.set(x.tel, x); });
 
-    const CS = {}, max = hoy(), encontrados = new Set();
+    const CS = {}, VC = {}, max = hoy(), encontrados = new Set();
     base.rows.forEach((r) => {
-      const d = cuando(r[2]).slice(0, 10), t = tel(r[0]);
+      const cita = cuando(r[2]), d = cita.slice(0, 10), t = tel(r[0]);
       if (!t || d < DESDE || d > max) return;
       const x = ultimo.get(t) || manual.get(t);
       if (!x) return;
@@ -100,7 +111,14 @@ module.exports = async (req, res) => {
       if (esManual) encontrados.add(t);
       const k = JSON.stringify([d, x.camp, x.camp ? x.ad : '', esManual ? 1 : 0]);
       const o = CS[k] || (CS[k] = [0, 0, 0, 0, 0]);
-      resultado(r[1]).forEach((v, i) => { o[i] += v; });
+      const R = resultado(r[1]);
+      if (R[3]) {
+        const mes = meses.get(cita.slice(0, 16)) || mesAnterior(d);
+        // Pagó el 1 € y completó en el mismo mes: es una venta normal
+        if (mes === d.slice(0, 7)) { R[2] = 1; R[3] = 0; }
+        else { const q = JSON.stringify([mes, x.camp, x.camp ? x.ad : '', esManual ? 1 : 0]); VC[q] = (VC[q] || 0) + 1; }
+      }
+      R.forEach((v, i) => { o[i] += v; });
     });
 
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
@@ -110,6 +128,8 @@ module.exports = async (req, res) => {
       leads: Object.entries(LS).map(([k, n]) => [...JSON.parse(k), n]),
       // [día de la cita, campaña, anuncio, 1 si viene de "Sin formulario", agendas, asistieron, ventas, ventas carencia, carencias]
       citas: Object.entries(CS).map(([k, o]) => [...JSON.parse(k), ...o]),
+      // [mes en que cuenta, campaña, anuncio, 1 si viene de "Sin formulario", ventas carencia]
+      carencia: Object.entries(VC).map(([k, n]) => [...JSON.parse(k), n]),
       // Cómo se leyó cada Excel: 'privado' o 'enlace'
       acceso: { VD: base.modo, PF: p4.modo, VSL: vsl.modo, CAR: car.modo },
       sinFormulario: { existe: tabs.length > 0, cargados: manual.size, encontrados: encontrados.size }

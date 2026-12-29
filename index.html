@@ -195,7 +195,8 @@ const iso=(d)=>d.toISOString().slice(0,10);
 // rows: [fecha, idx(-1 = sin campaña), embudo, ...KS, anuncio]
 // KS: gasto, leads, agendas, asistencias, ventas, ventas carencia, carencias, gasto de captación
 const KS=['g','l','a','s','v','w','c','k'];
-let SROWS=[],ROWS=[],MAX=START,SRC='',ADN={};
+// VC: ventas carencia por el mes en que cuentan: [último día del mes, idx, embudo, cantidad, anuncio, primer día del mes]
+let VC=[],SROWS=[],ROWS=[],MAX=START,SRC='',ADN={};
 function pDate(v){if(v==null||v==='')return null;if(typeof v==='number'){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return iso(d)}
  const m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
  const m2=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0]:null}
@@ -209,6 +210,7 @@ function build(raw){const out=[];ADN={};
  const A=raw['Datos Meta!A2:A'],C=raw['Datos Meta!C2:C'],Dd=raw['Datos Meta!D2:D'],E=raw['Datos Meta!E2:E'],F=raw['Datos Meta!F2:F'],G=raw['Datos Meta!G2:G'],Jj=raw['Datos Meta!J2:J']||[],Kk=raw['Datos Meta!K2:K'];SROWS=[];
  for(let i=0;i<A.length;i++){const d=pDate(A[i]&&A[i][0]);if(!d||d<START)continue;const cn=C[i]&&C[i][0];const si=SEG.indexOf(cn);if(si>=0){const ad=(Dd[i]&&Dd[i][0])||'';if(ad&&!ADN[ad])ADN[ad]={n:(E[i]&&E[i][0])||ad,s:(F[i]&&F[i][0])||'',c:'s'+si};SROWS.push([d,si,pNum(G[i]&&G[i][0]),pNum(Kk&&Kk[i]&&Kk[i][0]),ad]);continue}const idx=byName[cn];if(idx==null)continue;const ad=(Dd[i]&&Dd[i][0])||'';if(ad&&!ADN[ad])ADN[ad]={n:(E[i]&&E[i][0])||ad,s:(F[i]&&F[i][0])||'',c:idx};const g=pNum(G[i]&&G[i][0]);out.push([d,idx,LEAD[idx].emb,g,LEAD[idx].web?0:pNum(Jj[i]&&Jj[i][0]),0,0,0,0,0,CAP(cn)?g:0,ad])}
  raw.citas.leads.forEach(([d,cn,ad,k])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,k,0,0,0,0,0,0,ad])});
+ VC=(raw.citas.carencia||[]).map(([mes,cn,ad,sf,k])=>{const i=campIdx(cn),f=new Date(Date.UTC(+mes.slice(0,4),+mes.slice(5),0));return [iso(f),i,i<0?'Carencia':LEAD[i].emb,k,sf?'sf':ad,mes+'-01']});
  raw.citas.citas.forEach(([d,cn,ad,sf,a,s,v,w,c])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,0,a,s,v,w,c,0,sf?'sf':ad])});
  return out}
 // Compradores de diciembre sin formulario: [día de la cita, cuántos]. No depende del resultado, que puede cambiar.
@@ -247,8 +249,11 @@ $('bmp').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbo
 ['ebp','bmp','cpp'].forEach((id)=>$(id).addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();(id==='ebp'?FE:id==='bmp'?FBM:FC).clear();fillEb();fillBm();fillCp();render()}));
 document.addEventListener('click',(ev)=>{document.querySelectorAll('details.ms[open]').forEach((d)=>{if(!d.contains(ev.target))d.open=false})});
 fillEb();fillBm();fillCp();
-const z=()=>Object.fromEntries(KS.map((k)=>[k,0]));
-const ven=(t)=>t.v+t.w,ing=(t)=>ven(t)*VENTA;
+// m: ventas carencia que suman en ingreso, coste por venta y ROAS. Solo cuentan si el rango trae completo su mes.
+const z=()=>Object.fromEntries([...KS,'m'].map((k)=>[k,0]));
+const vcEn=(a,b,keep,fn)=>VC.forEach((r)=>{if(r[5]>=a&&r[0]<=b&&keep(r))fn(r)});
+const LETRERO='<small>cuentan en el mes anterior</small>';
+const ven=(t)=>t.v+t.m,ing=(t)=>ven(t)*VENTA;
 const dm=(d)=>d.slice(8,10)+'/'+d.slice(5,7);
 function prevRange(d1,n){const t=new Date(d1+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);const p2=iso(t);t.setUTCDate(t.getUTCDate()-(n-1));return [iso(t),p2]}
 // dir: 1 = más es mejor, -1 = menos es mejor, 0 = neutro
@@ -276,7 +281,9 @@ function render(){
  const keep=(r)=>(selC.length?leadC.includes(r[1]):(!fe.length||fe.includes(r[2])))&&(!FBM.size||(r[1]>=0&&okB(LEAD[r[1]].n)))&&(!ONLY||(r[1]>=0&&isAct(LEAD[r[1]].n)));
  const byDay={};days.forEach((d)=>byDay[d]=z());const T=z();
  ROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||!keep(r))return;const o=byDay[r[0]];KS.forEach((kk,j)=>{o[kk]+=r[3+j];T[kk]+=r[3+j]})});
+ vcEn(d1,d2,keep,(r)=>{byDay[r[0]].m+=r[3];T.m+=r[3]});
  const [p1,p2]=prevRange(d1,days.length),P=z();
+ vcEn(p1,p2,keep,(r)=>{P.m+=r[3]});
  ROWS.forEach((r)=>{if(r[0]<p1||r[0]>p2||!keep(r))return;KS.forEach((kk,j)=>{P[kk]+=r[3+j]})});
  const PI=ing(P);
  const I=ing(T),nm=(leadC.length===1?LEAD[leadC[0]].n:leadC.length?leadC.length+' campañas elegidas':fe.length===1?'embudo '+fe[0]:fe.length?'embudos '+fe.filter((g)=>g!=='Seguidores').join(', '):'todos los embudos')+(FBM.size===1&&leadC.length!==1?', BM '+[...FBM][0]:'')+(ONLY&&leadC.length!==1?' (solo campañas activas)':'');
@@ -289,7 +296,7 @@ function render(){
  ['Ventas directas',n(T.v),day('v'),'var(--acc)',1,T.v,P.v,1],['Ventas carencia',n(T.w),day('w'),'var(--acc)',1,T.w,P.w,1],['Coste por venta',eur(q(T.k,ven(T))),cum((t)=>q(t.k,ven(t))),'#f472b6',1,qq(T.k,ven(T)),qq(P.k,ven(P)),-1],['Carencias',n(T.c),day('c'),'#fbbf24',1,T.c,P.c,1],
  ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',0,qq(T.g,T.l),qq(P.g,P.l),-1],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6',0,qq(T.g,T.a),qq(P.g,P.a),-1],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c',0,qq(T.g,T.s),qq(P.g,P.s),-1],
  ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1,I,PI,1],['ROAS (solo captación)',x(q(I,T.k)),cum((t)=>q(ing(t),t.k)),'#a78bfa',1,qq(I,T.k),qq(PI,P.k),1]];
- $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>').join('');
+ $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+(l==='Ventas carencia'&&T.w?LETRERO:'')+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>').join('');
  renderAds(d1,d2,keep);
 }
 function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0});const T={g:0,f:0},C=SEG.map(()=>({t:{g:0,f:0},ads:{}}));
@@ -304,7 +311,8 @@ function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0
   return keys.map((k)=>{const a=ADN[k]||{n:k,s:''};return '<tr><td>'+e(a.n)+adTag(k,ADST)+(names[a.n]>1?'<small>conjunto: '+e(a.s)+'</small>':'')+(varias?'<small>'+e(nm)+'</small>':'')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('')+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>';return T}
 function renderAds(d1,d2,keep){const tb=document.querySelector('#adt tbody');
   const C={};ROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||!keep(r)||r[1]<0)return;const c=C[r[1]]||(C[r[1]]={t:z(),ads:{}});const k=r[11]||'';const a=c.ads[k]||(c.ads[k]=z());KS.forEach((kk,j)=>{a[kk]+=r[3+j];c.t[kk]+=r[3+j]})});
- const cells=(t)=>{const f=ing(t);return '<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.a)+'</td><td>'+eur(q(t.g,t.a))+'</td><td>'+n(t.s)+'</td><td>'+eur(q(t.g,t.s))+'</td><td class="a">'+n(t.v)+'</td><td class="a">'+n(t.w)+'</td><td>'+eur(q(t.k,ven(t)))+'</td><td>'+n(t.c)+'</td><td>'+eur0(f)+'</td><td class="a">'+x(q(f,t.k))+'</td>'};
+ vcEn(d1,d2,keep,(r)=>{if(r[1]<0)return;const c=C[r[1]]||(C[r[1]]={t:z(),ads:{}}),a=c.ads[r[4]]||(c.ads[r[4]]=z());a.m+=r[3];c.t.m+=r[3]});
+ const cells=(t)=>{const f=ing(t);return '<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.a)+'</td><td>'+eur(q(t.g,t.a))+'</td><td>'+n(t.s)+'</td><td>'+eur(q(t.g,t.s))+'</td><td class="a">'+n(t.v)+'</td><td class="a">'+n(t.w)+(t.w?LETRERO:'')+'</td><td>'+eur(q(t.k,ven(t)))+'</td><td>'+n(t.c)+'</td><td>'+eur0(f)+'</td><td class="a">'+x(q(f,t.k))+'</td>'};
  const varias=Object.keys(C).length>1;
  const html=LEAD.map((cm,i)=>{const c=C[i];if(!c)return '';
   const keys=Object.keys(c.ads);const names={};keys.forEach((k)=>{const nm=ADN[k]?ADN[k].n:'';names[nm]=(names[nm]||0)+1});

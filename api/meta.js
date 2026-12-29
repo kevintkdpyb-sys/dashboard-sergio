@@ -13,6 +13,7 @@ const NOMBRE = {
 // En estas campañas el lead es de la web (píxel); en el resto, de formulario.
 const LEAD_WEB = new Set(['52636340954421', '52632167813021', '52632160603621', '120251299027090254', '120251037809080254', '120251545659530254', '52637574053421', '52637727858221']);
 const { estadoAnuncios } = require('../lib/anuncios');
+const { previa } = require('../lib/previa');
 const V = 'v21.0';
 
 function act(list, type) {
@@ -25,6 +26,7 @@ function follows(list) {
 
 module.exports = async (req, res) => {
   const token = process.env.META_TOKEN;
+  if (!token && await previa(req, res)) return;
   if (!token) { res.status(503).json({ error: 'Falta META_TOKEN en Vercel' }); return; }
   const days = Math.min(Math.max(parseInt(req.query.days, 10) || 4, 1), 40);
   const until = new Date();

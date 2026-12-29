@@ -1,6 +1,7 @@
 // Vista previa pública de un anuncio: /api/anuncio?id=<id>&f=<formato>
 // Meta genera la vista en el momento con META_TOKEN, así que se puede ver sin cuenta ni acceso a Meta. El token no sale del servidor.
 const CUENTAS = new Set(['1201445167657586', '1478475044265953', '1458105235453515', '1082789005495767']);
+const { previa } = require('../lib/previa');
 const V = 'v21.0';
 const FORMATOS = {
   fb: ['Facebook', 'MOBILE_FEED_STANDARD'],
@@ -34,6 +35,7 @@ iframe{display:block;width:100%;height:820px;border:0;background:#fff}
 </style></head><body><main>${cuerpo}</main></body></html>`;
 }
 module.exports = async (req, res) => {
+  if (!process.env.META_TOKEN && await previa(req, res)) return;
   const id = String(req.query.id || '');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   const fin = (st, t) => res.status(st).send(pagina(t, `<h1>${esc(t)}</h1>`));

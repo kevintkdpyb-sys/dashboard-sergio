@@ -213,7 +213,7 @@ function provisional(d1,d2){const tot=FALTAN.reduce((t,f)=>t+f[1],0),ub=FALTAN.r
 function setMax(){MAX=ROWS.reduce((m,r)=>r[0]>m?r[0]:m,START);if(MAX>todayM())MAX=todayM();$('d1').max=MAX;$('d2').max=MAX;if(!$('d2').value||$('d2').value>MAX||$('d2').dataset.auto!=='0')$('d2').value=MAX}
 // Estado de cada anuncio en Meta (Activo o Apagado) y botón a su vista previa, que se abre sin cuenta de Meta
 let ADST={};
-const adTag=(k,S)=>{const id=String(k||'').replace('ag:','');if(!/^\d{8,}$/.test(id))return '';const v=S[id];
+const adTag=(k,S)=>{const id=String(k||'').replace('ag:','');if(!/^\d{8,}$/.test(id))return '';const v=S[id];if(!v&&Object.keys(S).length)return '';// ese ID no existe en Meta
  return (v?'<span class="bd '+(v==='Activo'?'on':'off')+'">'+v+'</span>':'')+'<a class="vp" href="/api/anuncio?id='+id+'" target="_blank" rel="noopener">Vista previa</a>'};
 let EST={},ONLY=false;
 function estado(nm){if(EST[nm])return EST[nm];const lim=new Date(MAX+'T12:00:00Z');lim.setUTCDate(lim.getUTCDate()-1);const l=iso(lim);const si=SEG.indexOf(nm);if(si>=0)return SROWS.some((r)=>r[1]===si&&r[0]>=l&&r[2]>0)?'Activa':'Apagada';const i=LEAD.findIndex((c)=>c.n===nm);return ROWS.some((r)=>r[1]===i&&r[0]>=l&&r[3]>0)?'Activa':'Apagada'}

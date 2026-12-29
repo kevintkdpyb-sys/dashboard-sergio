@@ -21,7 +21,7 @@ async function marco(id, formato) {
   const j = await graph(id + '/previews', { ad_format: formato });
   const m = String((j.data && j.data[0] && j.data[0].body) || '').match(/src="([^"]+)"/);
   const url = m ? m[1].replace(/&amp;/g, '&') : '';
-  if (!url) console.warn(id + ' ' + formato + ': respuesta sin marco');
+  try { const u = new URL(url); console.log('marco ' + u.origin + u.pathname + ' ' + [...u.searchParams.keys()]); } catch (e) { console.log('sin marco, largo ' + String((j.data && j.data[0] && j.data[0].body) || '').length); }
   return /^https:\/\/www\.facebook\.com\/ads\//.test(url) && !/access_token/i.test(url) ? url : '';
 }
 function pagina(titulo, cuerpo) {
@@ -42,11 +42,10 @@ module.exports = async (req, res) => {
   try {
     const ad = await graph(id, { fields: 'name,account_id,preview_shareable_link,creative{instagram_permalink_url,effective_object_story_id}' });
     if (!CUENTAS.has(ad.account_id)) return fin(404, 'Anuncio no encontrado');
-    console.log(id + ' alternativas: ' + [ad.preview_shareable_link, ad.creative && ad.creative.instagram_permalink_url, ad.creative && ad.creative.effective_object_story_id].join(' | '));
     const pedido = Object.prototype.hasOwnProperty.call(FORMATOS, req.query.f) ? req.query.f : null;
     let f = pedido, url = '';
     for (const k of pedido ? [pedido] : Object.keys(FORMATOS)) {
-      url = await marco(id, FORMATOS[k][1]).catch((e) => { console.warn(id + ' ' + k + ': ' + e.message); return ''; });
+      url = await marco(id, FORMATOS[k][1]).catch((e) => { console.log('error ' + id + ' ' + k + ': ' + e.message); return ''; });
       f = k;
       if (url) break;
     }

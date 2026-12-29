@@ -2,11 +2,16 @@
 // Necesita la variable de entorno META_TOKEN en Vercel (token con permiso ads_read).
 // Cuentas: Sergio Estepa CP y Tivo Group. El token es del usuario del sistema "Kevin" del negocio Sergio Estepa.
 const CAMPS = {
-  '1201445167657586': ['120250990444130254', '120250874366900254', '120250832119780254', '120251299027090254', '120246153639810254', '120249735978810254', '120251360930410254', '120251393857880254', '120251393471190254', '120251037809080254', '120240093024200254', '120250493882480254'],
-  '1478475044265953': ['52632167813021', '52632160603621', '52630342716421', '52630365696021', '52631533841621', '52631113297821', '52636340954421']
+  '1201445167657586': ['120250990444130254', '120250874366900254', '120250832119780254', '120251299027090254', '120246153639810254', '120249735978810254', '120251360930410254', '120251393857880254', '120251393471190254', '120251037809080254', '120240093024200254', '120250493882480254', '120251537867250254', '120251545659530254'],
+  '1478475044265953': ['52632167813021', '52632160603621', '52630342716421', '52630365696021', '52631533841621', '52631113297821', '52636340954421', '52637574053421', '52637727858221']
+};
+// Estas dos se llaman igual en Meta: se les agrega la cuenta para no mezclarlas
+const NOMBRE = {
+  '120251545659530254': '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Sergio Estepa CP)',
+  '52637727858221': '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Tivo Group)'
 };
 // En estas campañas el lead es de la web (píxel); en el resto, de formulario.
-const LEAD_WEB = new Set(['52636340954421', '52632167813021', '52632160603621', '120251299027090254', '120251037809080254']);
+const LEAD_WEB = new Set(['52636340954421', '52632167813021', '52632160603621', '120251299027090254', '120251037809080254', '120251545659530254', '52637574053421', '52637727858221']);
 const { estadoAnuncios } = require('../lib/anuncios');
 const V = 'v21.0';
 
@@ -41,7 +46,7 @@ module.exports = async (req, res) => {
         const j = await r.json();
         if (j.error) throw new Error(j.error.message);
         (j.data || []).forEach((x) => rows.push([
-          x.date_start, x.campaign_name, 'ag:' + x.ad_id, x.ad_name, x.adset_name,
+          x.date_start, NOMBRE[x.campaign_id] || x.campaign_name, 'ag:' + x.ad_id, x.ad_name, x.adset_name,
           Number(x.spend) || 0,
           act(x.actions, LEAD_WEB.has(x.campaign_id) ? 'lead' : 'onsite_conversion.lead_grouped'),
           follows(x.actions)
@@ -54,7 +59,7 @@ module.exports = async (req, res) => {
         access_token: token
       });
       const c = await (await fetch(`https://graph.facebook.com/${V}/act_${acc}/campaigns?${q}`)).json();
-      (c.data || []).forEach((x) => { status[x.name] = x.effective_status === 'ACTIVE' ? 'Activa' : 'Apagada'; });
+      (c.data || []).forEach((x) => { status[NOMBRE[x.id] || x.name] = x.effective_status === 'ACTIVE' ? 'Activa' : 'Apagada'; });
       Object.assign(ads, await estadoAnuncios(acc, token, CAMPS[acc]));
     } catch (e) {
       errors.push(acc + ': ' + String(e.message || e));

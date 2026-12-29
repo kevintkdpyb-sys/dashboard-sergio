@@ -17,11 +17,18 @@ const CAMPS = {
   '120251299027090': '10 Dic / Carencia / Web / Landing Nueva',
   '52636340954421': '23 Dic / Carencia / Web / Landing Nueva',
   '52632167813021': '4 Dic / Sergio / Hyros / Venta Directa / VSL 2',
-  '52632160603621': '4 Dic / Sergio / Hyros / Venta Directa / VSL 1'
+  '52632160603621': '4 Dic / Sergio / Hyros / Venta Directa / VSL 1',
+  '120251537867250': '28 Dic / Venta Directa / Form / 4 audiencias',
+  '52637574053421': '28 Dic / Sergio / Hyros / Venta Directa / VSL 2 / 4 audiencias',
+  '120251545659530': '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Sergio Estepa CP)',
+  '52637727858221': '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Tivo Group)'
 };
 const WEB = new Set([
   '10 Dic / Carencia / Web / Landing Nueva', '23 Dic / Carencia / Web / Landing Nueva',
-  '4 Dic / Sergio / Hyros / Venta Directa / VSL 1', '4 Dic / Sergio / Hyros / Venta Directa / VSL 2'
+  '4 Dic / Sergio / Hyros / Venta Directa / VSL 1', '4 Dic / Sergio / Hyros / Venta Directa / VSL 2',
+  '28 Dic / Sergio / Hyros / Venta Directa / VSL 2 / 4 audiencias',
+  '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Sergio Estepa CP)',
+  '29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Tivo Group)'
 ]);
 const digitos = (v) => (String(v || '').match(/\d{6,}/) || [''])[0];
 const campana = (v) => { const id = digitos(v); return CAMPS[id] || CAMPS[id.slice(0, 15)] || ''; };

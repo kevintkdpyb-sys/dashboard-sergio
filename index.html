@@ -172,7 +172,13 @@ const LEAD=[
  {n:'26 Nov / Sergio / Views / Branding',emb:'Otras campañas'},
  {n:'2 Dic / Sergio / Mensajes Instagram',emb:'Otras campañas'},
  {n:'30 Nov / Sergio / Mensajes Instagram',emb:'Otras campañas'},
- {n:'23 Dic / Carencia / Web / Landing Nueva',emb:'Carencia',web:true}];
+ {n:'23 Dic / Carencia / Web / Landing Nueva',emb:'Carencia',web:true},
+ {n:'28 Dic / Venta Directa / Form / 4 audiencias',emb:'Venta Directa'},
+ {n:'28 Dic / Sergio / Hyros / Venta Directa / VSL 2 / 4 audiencias',emb:'VSL',web:true},
+ {n:'29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Sergio Estepa CP)',emb:'Carencia',web:true},
+ {n:'29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Tivo Group)',emb:'Carencia',web:true}];
+// Las dos de 29 Dic se llaman igual en Meta: se separan por la cuenta del anuncio (los ID de Tivo Group empiezan por 52)
+const nomCamp=(cn,ad)=>cn==='29 Dic / Carencia / Web / Landing Nueva / 4 audiencias'?cn+(/^ag:52/.test(ad)?' (Tivo Group)':' (Sergio Estepa CP)'):cn;
 const EMBS=['Pregunta Filtro','Venta Directa','VSL','Carencia','Otras campañas','Seguidores'];
 const VENTA=1200,START='2026-12-01';
 // Views y mensajes no son captación: no entran en coste por venta ni en ROAS
@@ -221,7 +227,7 @@ const isAct=(nm)=>estado(nm)==='Activa';
 const badge=(nm)=>{const a=isAct(nm);return '<span class="bd '+(a?'on':'off')+'">'+(a?'Activa':'Apagada')+'</span>'};
 const FE=new Set(),FC=new Set(),FBM=new Set();
 const BMS=['Sergio Estepa CP','Tivo Group'];
-const TIVO_X=new Set(['23 Dic / Carencia / Web / Landing Nueva']);
+const TIVO_X=new Set(['23 Dic / Carencia / Web / Landing Nueva','29 Dic / Carencia / Web / Landing Nueva / 4 audiencias (Tivo Group)']);
 const bmOf=(nm)=>(/\/ Sergio \//.test(nm)||TIVO_X.has(nm))?'Tivo Group':'Sergio Estepa CP';
 const okB=(nm)=>!FBM.size||FBM.has(bmOf(nm));
 const box=(v,label,on,extra)=>'<label class="mo"><input type="checkbox" value="'+e(v)+'"'+(on?' checked':'')+'><span>'+label+'</span>'+(extra||'')+'</label>';
@@ -337,7 +343,7 @@ async function apiCitas(){const res=await fetch('/api/citas',{cache:'no-store'})
 // Si algo falla se conserva la última lectura buena; sin una lectura completa no se muestran cifras a medias
 async function loadLive(){const r={};FAILED=[];const DM='Datos Meta!A2:A';
  await Promise.all([
-  gvTry('Datos Meta','A1:K').then((dm)=>{[['A',0],['C',2],['D',3],['E',4],['F',5],['G',6],['J',9],['K',10]].forEach(([L,i])=>{r['Datos Meta!'+L+'2:'+L]=dm.map((x)=>[x[i]])})}).catch(()=>{FAILED.push('Datos Meta');if(raw)Object.keys(raw).filter((k)=>k.startsWith('Datos Meta!')).forEach((k)=>r[k]=raw[k])}),
+  gvTry('Datos Meta','A1:K').then((dm)=>{[['A',0],['C',2],['D',3],['E',4],['F',5],['G',6],['J',9],['K',10]].forEach(([L,i])=>{r['Datos Meta!'+L+'2:'+L]=dm.map((x)=>[L==='C'?nomCamp(x[2],x[3]):x[i]])})}).catch(()=>{FAILED.push('Datos Meta');if(raw)Object.keys(raw).filter((k)=>k.startsWith('Datos Meta!')).forEach((k)=>r[k]=raw[k])}),
   apiCitas().then((j)=>{r.citas=j}).catch(()=>{FAILED.push('los Excel de leads y citas');if(raw)r.citas=raw.citas}),
   gvTry('Campañas','D1:G').then((v)=>{const m={};v.forEach((x)=>{if(x[0]&&x[3])m[String(x[0]).trim()]=String(x[3]).trim()});if(Object.keys(m).length)EST=m}).catch(()=>{})]);
  if(!r[DM]||!r.citas||FAILED.length===2)throw new Error('No se pudo leer '+FAILED.join(' ni '));

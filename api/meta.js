@@ -7,6 +7,7 @@ const CAMPS = {
 };
 // En estas campañas el lead es de la web (píxel); en el resto, de formulario.
 const LEAD_WEB = new Set(['52636340954421', '52632167813021', '52632160603621', '120251299027090254', '120251037809080254']);
+const { estadoAnuncios } = require('../lib/anuncios');
 const V = 'v21.0';
 
 function act(list, type) {
@@ -24,7 +25,7 @@ module.exports = async (req, res) => {
   const until = new Date();
   const since = new Date(until.getTime() - (days - 1) * 864e5);
   const iso = (d) => d.toISOString().slice(0, 10);
-  const rows = [], errors = [], status = {};
+  const rows = [], errors = [], status = {}, ads = {};
   for (const acc of Object.keys(CAMPS)) {
     try {
       const p = new URLSearchParams({
@@ -54,11 +55,12 @@ module.exports = async (req, res) => {
       });
       const c = await (await fetch(`https://graph.facebook.com/${V}/act_${acc}/campaigns?${q}`)).json();
       (c.data || []).forEach((x) => { status[x.name] = x.effective_status === 'ACTIVE' ? 'Activa' : 'Apagada'; });
+      Object.assign(ads, await estadoAnuncios(acc, token, CAMPS[acc]));
     } catch (e) {
       errors.push(acc + ': ' + String(e.message || e));
     }
   }
   if (!rows.length && errors.length) { res.status(502).json({ error: errors.join(' | ') }); return; }
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-  res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows, status, errors });
+  res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows, status, ads, errors });
 };

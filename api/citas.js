@@ -57,6 +57,10 @@ async function mesesCarencia() {
 }
 const mesAnterior = (d) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
 
+// Medio de pago de una venta, según la columna "Observación closer". Solo sale el medio, nunca el texto.
+const MEDIOS = [[/se\s*[qc]ura/i, 'SeQura'], [/stripe/i, 'Stripe'], [/whop/i, 'Whop'], [/transfer/i, 'Transferencia'], [/bizum/i, 'Bizum'], [/tarjeta/i, 'Tarjeta']];
+const medio = (v) => { const m = MEDIOS.find(([re]) => re.test(String(v || ''))); return m ? m[1] : ''; };
+
 module.exports = async (req, res) => {
   const E = { VD: process.env.SHEET_VD, PF: process.env.SHEET_PF, VSL: process.env.SHEET_VSL, CAR: process.env.SHEET_CAR };
   const falta = Object.keys(E).filter((k) => !E[k]);
@@ -65,7 +69,7 @@ module.exports = async (req, res) => {
     const form = ['B', 'C', 'G', 'O'], web = ['A', 'E', 'H', 'I'];
     const [meses, base, vd, p1, p2, p3, p4, vsl, car, ...sf] = await Promise.all([
       mesesCarencia(),
-      leer(E.VD, 'Base closers', ['A', 'D', 'G']),
+      leer(E.VD, 'Base closers', ['A', 'D', 'G', 'E']),
       leer(E.VD, 'Hoja 1', form), leer(E.PF, 'Hoja 1', form), leer(E.PF, 'Hoja 2', form), leer(E.PF, 'Hoja 3', form),
       leer(E.PF, 'Hoja 4', ['B', 'C', 'G', 'N', 'O']),
       leer(E.VSL, 'Leads', web), leer(E.CAR, 'Leads', web),
@@ -101,7 +105,7 @@ module.exports = async (req, res) => {
     const tabs = sf.filter(Boolean), manual = new Map();
     tabs.flat().sort((a, b) => (a.t < b.t ? -1 : 1)).forEach((x) => { if (!ultimo.has(x.tel)) manual.set(x.tel, x); });
 
-    const CS = {}, VC = {}, max = hoy(), encontrados = new Set();
+    const CS = {}, VC = {}, PG = {}, max = hoy(), encontrados = new Set();
     base.rows.forEach((r) => {
       const cita = cuando(r[2]), d = cita.slice(0, 10), t = tel(r[0]);
       if (!t || d < DESDE || d > max) return;
@@ -112,12 +116,14 @@ module.exports = async (req, res) => {
       const k = JSON.stringify([d, x.camp, x.camp ? x.ad : '', esManual ? 1 : 0]);
       const o = CS[k] || (CS[k] = [0, 0, 0, 0, 0]);
       const R = resultado(r[1]);
+      const pago = (desde) => { const q = JSON.stringify([desde, x.camp, x.camp ? x.ad : '', medio(r[3])]); PG[q] = (PG[q] || 0) + 1; };
       if (R[3]) {
         const mes = meses.get(cita.slice(0, 16)) || mesAnterior(d);
         // Pagó el 1 € y completó en el mismo mes: es una venta normal
         if (mes === d.slice(0, 7)) { R[2] = 1; R[3] = 0; }
-        else { const q = JSON.stringify([mes, x.camp, x.camp ? x.ad : '', esManual ? 1 : 0]); VC[q] = (VC[q] || 0) + 1; }
+        else { pago(mes); const q = JSON.stringify([mes, x.camp, x.camp ? x.ad : '', esManual ? 1 : 0]); VC[q] = (VC[q] || 0) + 1; }
       }
+      if (R[2]) pago(d);
       R.forEach((v, i) => { o[i] += v; });
     });
 
@@ -130,6 +136,8 @@ module.exports = async (req, res) => {
       citas: Object.entries(CS).map(([k, o]) => [...JSON.parse(k), ...o]),
       // [mes en que cuenta, campaña, anuncio, 1 si viene de "Sin formulario", ventas carencia]
       carencia: Object.entries(VC).map(([k, n]) => [...JSON.parse(k), n]),
+      // Ventas por medio de pago: [día de la cita, o mes en que cuenta si es venta carencia, campaña, anuncio, medio ('' = sin anotar), ventas]
+      pagos: Object.entries(PG).map(([k, n]) => [...JSON.parse(k), n]),
       // Cómo se leyó cada Excel: 'privado' o 'enlace'
       acceso: { VD: base.modo, PF: p4.modo, VSL: vsl.modo, CAR: car.modo },
       sinFormulario: { existe: tabs.length > 0, cargados: manual.size, encontrados: encontrados.size }

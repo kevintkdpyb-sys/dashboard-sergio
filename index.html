@@ -48,6 +48,7 @@ header{padding:36px 0 8px}
 .kc.acc b{color:var(--acc)}
 .kc small{color:var(--mid);font-size:13px}
 .kc small.up{color:#15803d;font-weight:600}.kc small.dn{color:var(--dn);font-weight:600}
+.kc .pg{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:5px;margin-top:2px}.kc .pg em,.kc .pg i{font-style:normal}.kc .pg em{white-space:nowrap}.kc .pg small{display:block;font-weight:400}
 .kc svg{width:100%;height:40px;display:block;margin-top:4px}
 .win{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:18px}
 .wc{padding:14px 16px;border-left:6px solid var(--line);background:var(--card)}
@@ -207,7 +208,8 @@ const iso=(d)=>d.toISOString().slice(0,10);
 // KS: gasto, leads, agendas, asistencias, ventas, ventas carencia, carencias, gasto de captación
 const KS=['g','l','a','s','v','w','c','k'];
 // VC: ventas carencia por el mes en que cuentan: [último día del mes, idx, embudo, cantidad, anuncio, primer día del mes]
-let VC=[],SROWS=[],ROWS=[],MAX=START,SRC='',ADN={};
+// PG: ventas por medio de pago, con la misma forma que VC y el medio en la quinta posición
+let PG=[],VC=[],SROWS=[],ROWS=[],MAX=START,SRC='',ADN={};
 function pDate(v){if(v==null||v==='')return null;if(typeof v==='number'){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return iso(d)}
  const m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
  const m2=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0]:null}
@@ -222,6 +224,7 @@ function build(raw){const out=[];ADN={};
  for(let i=0;i<A.length;i++){const d=pDate(A[i]&&A[i][0]);if(!d||d<START)continue;const cn=C[i]&&C[i][0];const si=SEG.indexOf(cn);if(si>=0){const ad=(Dd[i]&&Dd[i][0])||'';if(ad&&!ADN[ad])ADN[ad]={n:(E[i]&&E[i][0])||ad,s:(F[i]&&F[i][0])||'',c:'s'+si};SROWS.push([d,si,pNum(G[i]&&G[i][0]),pNum(Kk&&Kk[i]&&Kk[i][0]),ad]);continue}const idx=byName[cn];if(idx==null)continue;const ad=(Dd[i]&&Dd[i][0])||'';if(ad&&!ADN[ad])ADN[ad]={n:(E[i]&&E[i][0])||ad,s:(F[i]&&F[i][0])||'',c:idx};const g=pNum(G[i]&&G[i][0]);out.push([d,idx,LEAD[idx].emb,g,LEAD[idx].web?0:pNum(Jj[i]&&Jj[i][0]),0,0,0,0,0,CAP(cn)?g:0,ad])}
  raw.citas.leads.forEach(([d,cn,ad,k])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,k,0,0,0,0,0,0,ad])});
  VC=(raw.citas.carencia||[]).map(([mes,cn,ad,sf,k])=>{const i=campIdx(cn),f=new Date(Date.UTC(+mes.slice(0,4),+mes.slice(5),0));return [iso(f),i,i<0?'Carencia':LEAD[i].emb,k,sf?'sf':ad,mes+'-01']});
+ PG=(raw.citas.pagos||[]).map(([d,cn,ad,m,k])=>{const i=campIdx(cn),mes=d.length===7,f=mes?iso(new Date(Date.UTC(+d.slice(0,4),+d.slice(5),0))):d;return [f,i,i<0?'Carencia':LEAD[i].emb,k,m,mes?d+'-01':d]});
  raw.citas.citas.forEach(([d,cn,ad,sf,a,s,v,w,c])=>{const i=campIdx(cn);out.push([d,i,i<0?'Carencia':LEAD[i].emb,0,0,a,s,v,w,c,0,sf?'sf':ad])});
  return out}
 // Compradores de diciembre sin formulario: [día de la cita, cuántos]. No depende del resultado, que puede cambiar.
@@ -335,11 +338,15 @@ function render(){
  const day=(k)=>days.map((d)=>byDay[d][k]);
  const cum=(fn)=>{const t=z();return days.map((d)=>{for(const k in t)t[k]+=byDay[d][k];return fn(t)})};
  const qq=(a,b)=>b?a/b:null;
- const K=[['Inversión',eur(T.g),day('g'),'#f472b6',0,T.g,P.g,0],['Leads',n(T.l),day('l'),'#34d399',0,T.l,P.l,1],['Agenda',n(T.a),day('a'),'#fb923c',0,T.a,P.a,1],['Asistencia',n(T.s),day('s'),'#fb923c',0,T.s,P.s,1],
+ const K=[['Inversión',eur(T.g),day('g'),'#f472b6',0,T.g,P.g,0],['Leads',n(T.l),day('l'),'#34d399',0,T.l,P.l,1],['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',0,qq(T.g,T.l),qq(P.g,P.l),-1],['Agenda',n(T.a),day('a'),'#fb923c',0,T.a,P.a,1],['Asistencia',n(T.s),day('s'),'#fb923c',0,T.s,P.s,1],
  ['Ventas directas',n(T.v),day('v'),'var(--acc)',1,T.v,P.v,1],['Ventas carencia',n(T.w),day('w'),'var(--acc)',1,T.w,P.w,1],['Coste por venta',eur(q(T.k,ven(T))),cum((t)=>q(t.k,ven(t))),'#f472b6',1,qq(T.k,ven(T)),qq(P.k,ven(P)),-1],['Carencias',n(T.c),day('c'),'#fbbf24',1,T.c,P.c,1],
- ['Coste por lead',eur(q(T.g,T.l)),cum((t)=>q(t.g,t.l)),'#f472b6',0,qq(T.g,T.l),qq(P.g,P.l),-1],['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6',0,qq(T.g,T.a),qq(P.g,P.a),-1],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c',0,qq(T.g,T.s),qq(P.g,P.s),-1],
+ ['Coste por agenda',eur(q(T.g,T.a)),cum((t)=>q(t.g,t.a)),'#f472b6',0,qq(T.g,T.a),qq(P.g,P.a),-1],['Coste por asistencia',eur(q(T.g,T.s)),cum((t)=>q(t.g,t.s)),'#fb923c',0,qq(T.g,T.s),qq(P.g,P.s),-1],
  ['Ingreso',eur(I),days.map((d)=>ing(byDay[d])),'#34d399',1,I,PI,1],['ROAS (solo captación)',x(q(I,T.k)),cum((t)=>q(ing(t),t.k)),'#a78bfa',1,qq(I,T.k),qq(PI,P.k),1]];
- $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+(l==='Ventas carencia'&&T.w?LETRERO:'')+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>').join('');
+ // Recuadro de cobros: las mismas ventas que suman en Ingreso, repartidas por medio de pago
+ const med={};let tp=0;PG.forEach((r)=>{if(r[5]>=d1&&r[0]<=d2&&keep(r)){med[r[4]]=(med[r[4]]||0)+r[3];tp+=r[3]}});
+ const sq=med.SeQura||0,sa=med['']||0,ot=tp-sq-sa,fila=(a,k,d)=>'<div class="pg"><i>'+a+'<small>'+n(k)+(k===1?' venta':' ventas')+(d?': '+d:'')+'</small></i><em>'+eur0(k*VENTA)+'</em></div>';
+ const cobro=raw&&raw.citas.pagos?'<div class="kc acc"><span>Total cobrado en ventas</span><b>'+eur0(tp*VENTA)+'</b>'+fila('SeQura',sq)+fila('Otros medios',ot,Object.keys(med).filter((k)=>k&&k!=='SeQura').sort((a,b)=>med[b]-med[a]).map((k)=>e(k)+' '+n(med[k])).join(', '))+(sa?fila('Sin medio anotado',sa):'')+'</div>':'';
+ $('kpis').innerHTML=K.map(([l,v,s,col,a,cv,pv,dir])=>'<div class="kc'+(a?' acc':'')+'"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+(l==='Ventas carencia'&&T.w?LETRERO:'')+cmpTxt(cv,pv,dir,p1,p2)+spark(s,col)+'</div>'+(l==='Ventas directas'?cobro:'')).join('');
  renderAds(d1,d2,keep);
 }
 function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0});const T={g:0,f:0},C=SEG.map(()=>({t:{g:0,f:0},ads:{}}));

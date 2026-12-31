@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
   const until = new Date();
   const since = new Date(until.getTime() - (days - 1) * 864e5);
   const iso = (d) => d.toISOString().slice(0, 10);
-  const rows = [], errors = [], status = {}, ads = {};
+  const rows = [], errors = [], status = {}, ads = {}, de = {}, conj = {};
   for (const acc of Object.keys(CAMPS)) {
     try {
       const p = new URLSearchParams({
@@ -62,12 +62,13 @@ module.exports = async (req, res) => {
       });
       const c = await (await fetch(`https://graph.facebook.com/${V}/act_${acc}/campaigns?${q}`)).json();
       (c.data || []).forEach((x) => { status[NOMBRE[x.id] || x.name] = x.effective_status === 'ACTIVE' ? 'Activa' : 'Apagada'; });
-      Object.assign(ads, await estadoAnuncios(acc, token, CAMPS[acc]));
+      const E = await estadoAnuncios(acc, token, CAMPS[acc]);
+      Object.assign(ads, E.ads); Object.assign(de, E.de); Object.assign(conj, E.conj);
     } catch (e) {
       errors.push(acc + ': ' + String(e.message || e));
     }
   }
   if (!rows.length && errors.length) { res.status(502).json({ error: errors.join(' | ') }); return; }
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-  res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows, status, ads, errors });
+  res.status(200).json({ since: iso(since), at: new Date().toISOString(), rows, status, ads, de, conj, errors });
 };

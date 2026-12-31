@@ -26,17 +26,17 @@ header{padding:36px 0 8px}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .flt button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .flt button:hover{background:var(--ink);color:var(--bg)}
-.flt .fw{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mid)}
+.flt .fw,.cjb .fw{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mid)}
 .ms{position:relative}
 .ms summary{list-style:none;cursor:pointer;font:16px "Instrument Sans",sans-serif;min-height:44px;box-sizing:border-box;padding:10px 34px 8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,88vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .ms summary::-webkit-details-marker{display:none}
 .ms summary::after{content:"▾";position:absolute;right:12px;top:10px}
 .msp{position:absolute;z-index:30;left:0;top:calc(100% + 2px);width:min(520px,92vw);max-height:420px;overflow:auto;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px 0}
-.flt .msp label.mo{display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
-.flt .msp label.mo:hover{background:var(--soft)}
+.flt .msp label.mo,.cjb .msp label.mo{display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
+.msp label.mo:hover{background:var(--soft)}
 .msp input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--acc)}
 .msp .mh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mid)}
-.flt .msp .mh button{min-height:30px;padding:2px 10px;font-size:13px}
+.msp .mh button{min-height:30px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;padding:2px 10px;font-size:13px}
 .flt button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .bd{display:inline-block;margin-left:8px;padding:1px 8px;font-size:12px;font-weight:600;border:1px solid currentColor;vertical-align:middle}
 .bd.on{color:#15803d}.bd.off{color:#9ca3af}
@@ -81,6 +81,12 @@ td.a{color:var(--acc);font-weight:700}
 .msg[hidden],section[hidden]{display:none}
 .ads h2{margin-top:48px}
 #st a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cjb{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin:18px 0 14px}.cjb[hidden]{display:none}
+.sg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.sg button{font:600 15px "Instrument Sans",sans-serif;min-height:38px;padding:4px 18px;border:0;border-radius:999px;background:transparent;color:var(--mid);cursor:pointer}
+.sg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cjb .mo small{display:block;color:var(--mid);font-weight:400}
+button.vp{background:transparent;font-family:inherit;cursor:pointer;min-height:24px}
 .cmp td{background:var(--soft);font-weight:700}
 </style></head><body>
 <nav class="w"><div class="tabs" role="tablist"><button type="button" role="tab" data-v="se" aria-selected="true">Sergio Estepa</button><button type="button" role="tab" data-v="sc" aria-selected="false">Ser Closer</button><button type="button" role="tab" data-v="sv" aria-selected="false">Subvencionamos</button></div></nav>
@@ -111,7 +117,7 @@ td.a{color:var(--acc);font-weight:700}
 </section>
 <section class="w ads" id="secA" style="padding-bottom:48px">
 <h2>Desglose por anuncio</h2>
-<p class="sub" id="adsub">Los anuncios de las campañas elegidas, en el rango y los filtros elegidos. El gasto y los leads de formulario son de Meta; los leads de las webs y las citas salen de los Excel. Las citas van por el día de la cita.</p>
+<p class="sub" id="adsub">Los anuncios de las campañas elegidas, en el rango y los filtros elegidos. El gasto y los leads de formulario son de Meta; los leads de las webs y las citas salen de los Excel. Las citas van por el día de la cita. El filtro Conjunto cambia solo esta tabla.</p>
 <div class="scroll fix"><table id="adt"><thead><tr><th>Anuncio</th><th>Inversión</th><th>Leads</th><th>Coste por lead</th><th>Agendas</th><th>Coste por agenda</th><th>Asistieron</th><th>Coste por asistencia</th><th>Ventas directas</th><th>Ventas carencia</th><th>Coste por venta</th><th>Carencias</th><th>Ingreso</th><th>ROAS (solo captación)</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
@@ -228,6 +234,38 @@ function setMax(){MAX=ROWS.reduce((m,r)=>r[0]>m?r[0]:m,START);if(MAX>todayM())MA
 let ADST={};
 const adTag=(k,S)=>{const id=String(k||'').replace('ag:','');if(!/^\d{8,}$/.test(id))return '';const v=S[id];if(!v&&Object.keys(S).length)return '';// ese ID no existe en Meta
  return (v?'<span class="bd '+(v==='Activo'?'on':'off')+'">'+v+'</span>':'')+'<a class="vp" href="/api/anuncio?id='+id+'" target="_blank" rel="noopener">Vista previa</a>'};
+// Desglose por conjunto o por anuncio, con filtro por conjunto. Sirve para las tres cuentas.
+// CJN: conjuntos de Meta {id:[nombre, estado]}; CJD: conjunto de cada anuncio {anuncio: id}. Se agrupa por el ID del conjunto porque Meta le cambia el nombre al editar la edad.
+const CJN={},CJD={};
+const bdA=(v)=>v?'<span class="bd '+(v==='Activo'?'on':'off')+'">'+v+'</span>':'';
+const addTo=(a,b)=>{for(const k in b)a[k]=(a[k]||0)+b[k];return a};
+function makeCj(sec,redraw){const S=$(sec),h=S.querySelector('h2'),box0=S.querySelector('.scroll'),th=S.querySelector('.scroll th'),st={m:'a',F:new Map()},titulo=h.textContent;
+ const bar=document.createElement('div');bar.className='cjb';
+ bar.innerHTML='<div class="sg" role="group" aria-label="Ver el desglose por"><button type="button" data-m="s">Conjuntos / grupos</button><button type="button" data-m="a">Anuncios</button></div><div class="fw">Conjunto<details class="ms"><summary></summary><div class="msp"></div></details></div>';
+ box0.before(bar);const sum=bar.querySelector('summary'),pan=bar.querySelector('.msp');
+ bar.querySelector('.sg').addEventListener('click',(ev)=>{const b=ev.target.closest('[data-m]');if(b){st.m=b.dataset.m;redraw()}});
+ pan.addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;if(t.checked)st.F.set(t.value,st.O.get(t.value));else st.F.delete(t.value);redraw()});
+ pan.addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();st.F.clear();redraw()});
+ box0.addEventListener('click',(ev)=>{const b=ev.target.closest('[data-cj]');if(!b)return;st.F.clear();st.F.set(b.dataset.cj,st.O.get(b.dataset.cj));st.m='a';redraw();h.scrollIntoView({block:'start'})});
+ // camps: [{id, n, ads:{clave: cifras}}]; o.nom(clave): nombre de conjunto si se conoce; o.ad(clave): nombre y etiquetas del anuncio; o.esp: claves con fila propia; o.sigue(id de campaña): si sigue elegida
+ return {st,bar,filas(camps,o){const O=st.O=new Map(),varias=camps.length>1;
+  camps.forEach((c)=>{const porN={},ids=Object.keys(c.ads);c.de={};
+   ids.forEach((k)=>{const i=CJD[k.replace('ag:','')];if(i&&CJN[i])porN[CJN[i][0]]=i});
+   ids.forEach((k)=>{let i=CJD[k.replace('ag:','')],nm='',es='';
+    if(i&&CJN[i]){[nm,es]=CJN[i]}else if(o.esp&&o.esp[k]){i=c.id+'|'+k;nm=o.esp[k]}else{nm=o.nom(k)||'';i=nm&&porN[nm]||c.id+'|'+nm;if(CJN[i])es=CJN[i][1];else if(!nm)nm='Sin conjunto identificado'}
+    c.de[k]=i;const x=O.get(i)||O.set(i,{n:nm,e:es,c:c.id,cn:c.n,t:{},ads:0}).get(i);addTo(x.t,c.ads[k]);if(/\d{8,}/.test(k))x.ads++})});
+  st.F.forEach((v,k)=>{if(O.has(k))st.F.set(k,O.get(k));else if(!v||!o.sigue(v.c))st.F.delete(k)});
+  const orden=(a,b)=>(b.g-a.g)||((b.l||b.f||0)-(a.l||a.f||0)),T={};let html;
+  const ops=[...O].concat([...st.F].filter(([k])=>!O.has(k)));
+  pan.innerHTML=head+ops.map(([k,v])=>box(k,e(v.n)+(varias&&v.cn?'<small>'+e(v.cn)+'</small>':''),st.F.has(k),bdA(v.e))).join('');
+  sum.textContent=!st.F.size?'Todos los conjuntos':st.F.size===1?[...st.F.values()][0].n:st.F.size+' conjuntos';
+  bar.querySelectorAll('[data-m]').forEach((b)=>b.setAttribute('aria-pressed',String(b.dataset.m===st.m)));
+  h.textContent=st.m==='s'&&/^Desglose/.test(titulo)?'Desglose por conjunto de anuncios':titulo;th.textContent=st.m==='s'?'Conjunto de anuncios':'Anuncio';
+  const pasa=(i)=>!st.F.size||st.F.has(i),sc=(c)=>varias&&c?'<small>'+e(c)+'</small>':'';let nf=0;
+  html=camps.map((c)=>{
+   if(st.m==='s')return [...O].filter(([i,v])=>v.c===c.id&&pasa(i)).sort((a,b)=>orden(a[1].t,b[1].t)).map(([i,v])=>{nf++;addTo(T,v.t);return '<tr><td>'+e(v.n)+bdA(v.e)+(v.ads?'<button type="button" class="vp" data-cj="'+e(i)+'">Ver '+(v.ads===1?'1 anuncio':v.ads+' anuncios')+'</button>':'')+sc(c.n)+'</td>'+o.cells(v.t)+'</tr>'}).join('');
+   return Object.keys(c.ads).filter((k)=>pasa(c.de[k])).sort((a,b)=>orden(c.ads[a],c.ads[b])).map((k)=>{nf++;addTo(T,c.ads[k]);const v=O.get(c.de[k]);return '<tr><td>'+o.ad(k)+(/\d{8,}/.test(k)?'<small>conjunto: '+e(v.n)+'</small>':'')+sc(c.n)+'</td>'+o.cells(c.ads[k])+'</tr>'}).join('')}).join('');
+  return {html,T,n:nf,filtro:st.F.size>0}}}}
 let EST={},ONLY=false;
 function estado(nm){if(EST[nm])return EST[nm];const lim=new Date(MAX+'T12:00:00Z');lim.setUTCDate(lim.getUTCDate()-1);const l=iso(lim);const si=SEG.indexOf(nm);if(si>=0)return SROWS.some((r)=>r[1]===si&&r[0]>=l&&r[2]>0)?'Activa':'Apagada';const i=LEAD.findIndex((c)=>c.n===nm);return ROWS.some((r)=>r[1]===i&&r[0]>=l&&r[3]>0)?'Activa':'Apagada'}
 const isAct=(nm)=>estado(nm)==='Activa';
@@ -280,7 +318,7 @@ function render(){
  const selC=[...FC],leadC=selC.filter((v)=>v[0]!=='s').map(Number),segC=selC.filter((v)=>v[0]==='s').map((v)=>+v.slice(1)),fe=[...FE];
  const segMode=selC.length?!leadC.length:(fe.length>0&&fe.every((g)=>g==='Seguidores')),showSeg=selC.length?segC.length>0:(!fe.length||fe.includes('Seguidores')),segOnly=selC.length?new Set(segC):null;
  const pick=selC.length>0||fe.length>0;
- $('secK').hidden=segMode;$('secA').hidden=segMode||!pick;$('secS').hidden=!showSeg;$('st').parentElement.hidden=!pick;
+ $('secK').hidden=segMode;$('secA').hidden=segMode||!pick;$('secS').hidden=!showSeg;$('st').parentElement.hidden=!pick;cjS.bar.hidden=!pick;
  const days=[];for(let t=new Date(d1+'T12:00:00Z');iso(t)<=d2;t.setUTCDate(t.getUTCDate()+1))days.push(iso(t));
  if(showSeg){const S=renderSeg(d1,d2,days,segOnly);if(segMode){$('title').textContent=n(S.f)+' seguidores nuevos con '+eur0(S.g)+' de inversión en Meta';$('lede').textContent='Del '+fd(d1)+' al '+fd(d2)+', '+(segC.length===1?SEG[segC[0]]:segC.length?segC.length+' campañas de seguidores':'embudo Seguidores')+': coste por seguidor '+eur(q(S.g,S.f))+'.';return}}
  const keep=(r)=>(selC.length?leadC.includes(r[1]):(!fe.length||fe.includes(r[2])))&&(!FBM.size||(r[1]>=0&&okB(LEAD[r[1]].n)))&&(!ONLY||(r[1]>=0&&isAct(LEAD[r[1]].n)));
@@ -311,20 +349,17 @@ function renderSeg(d1,d2,days,only){const sd={};days.forEach((d)=>sd[d]={g:0,f:0
  SROWS.forEach((r)=>{if(r[0]<p1||r[0]>p2||(only&&!only.has(r[1]))||!okB(SEG[r[1]])||(ONLY&&!isAct(SEG[r[1]])))return;P.g+=r[2];P.f+=r[3]});
  $('sk').innerHTML=[['Inversión',eur(T.g),days.map((d)=>sd[d].g),'#f472b6',T.g,P.g,0],['Seguidores nuevos',n(T.f),days.map((d)=>sd[d].f),'#34d399',T.f,P.f,1],['Coste por seguidor',eur(q(T.g,T.f)),cpf,'#f472b6',T.f?T.g/T.f:null,P.f?P.g/P.f:null,-1]].map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cmpTxt(cv,pv,dir,p1,p2)+spark(sv,col)+'</div>').join('');
  const cells=(t)=>'<td>'+eur(t.g)+'</td><td>'+n(t.f)+'</td><td>'+eur(q(t.g,t.f))+'</td>';
- const live=SRC==='live',varias=C.filter((c)=>c.t.g||c.t.f).length>1;
- document.querySelector('#st tbody').innerHTML=SEG.map((nm,i)=>{const c=C[i];if(only&&!only.has(i))return '';if(!c.t.g&&!c.t.f)return '';const keys=Object.keys(c.ads).filter((k)=>k&&live).sort((p,o)=>c.ads[o].g-c.ads[p].g);const names={};keys.forEach((k)=>{const x=ADN[k]?ADN[k].n:k;names[x]=(names[x]||0)+1});
-  return keys.map((k)=>{const a=ADN[k]||{n:k,s:''};return '<tr><td>'+e(a.n)+adTag(k,ADST)+(names[a.n]>1?'<small>conjunto: '+e(a.s)+'</small>':'')+(varias?'<small>'+e(nm)+'</small>':'')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('')+'<tr class="t"><td>Total</td>'+cells(T)+'</tr>';return T}
+ const R=cjS.filas(SEG.map((nm,i)=>(C[i].t.g||C[i].t.f)&&(!only||only.has(i))&&{id:'s'+i,n:nm,ads:C[i].ads}).filter(Boolean),{cells,nom:(k)=>ADN[k]&&ADN[k].s,ad:(k)=>e(ADN[k]?ADN[k].n:k)+adTag(k,ADST),sigue:(i)=>(!only||only.has(+i.slice(1)))&&okB(SEG[+i.slice(1)])});
+ document.querySelector('#st tbody').innerHTML=R.html+'<tr class="t"><td>Total</td>'+cells(R.filtro?Object.assign({g:0,f:0},R.T):T)+'</tr>';return T}
 function renderAds(d1,d2,keep){const tb=document.querySelector('#adt tbody');
   const C={};ROWS.forEach((r)=>{if(r[0]<d1||r[0]>d2||!keep(r)||r[1]<0)return;const c=C[r[1]]||(C[r[1]]={t:z(),ads:{}});const k=r[11]||'';const a=c.ads[k]||(c.ads[k]=z());KS.forEach((kk,j)=>{a[kk]+=r[3+j];c.t[kk]+=r[3+j]})});
  vcEn(d1,d2,keep,(r)=>{if(r[1]<0)return;const c=C[r[1]]||(C[r[1]]={t:z(),ads:{}}),a=c.ads[r[4]]||(c.ads[r[4]]=z());a.m+=r[3];c.t.m+=r[3]});
  const cells=(t)=>{const f=ing(t);return '<td>'+eur(t.g)+'</td><td>'+n(t.l)+'</td><td>'+eur(q(t.g,t.l))+'</td><td>'+n(t.a)+'</td><td>'+eur(q(t.g,t.a))+'</td><td>'+n(t.s)+'</td><td>'+eur(q(t.g,t.s))+'</td><td class="a">'+n(t.v)+'</td><td class="a">'+n(t.w)+(t.w?LETRERO:'')+'</td><td>'+eur(q(t.k,ven(t)))+'</td><td>'+n(t.c)+'</td><td>'+eur0(f)+'</td><td class="a">'+x(q(f,t.k))+'</td>'};
- const varias=Object.keys(C).length>1;
- const html=LEAD.map((cm,i)=>{const c=C[i];if(!c)return '';
-  const keys=Object.keys(c.ads);const names={};keys.forEach((k)=>{const nm=ADN[k]?ADN[k].n:'';names[nm]=(names[nm]||0)+1});
-  const label=(k)=>{if(k==='sf')return ['Compradores sin formulario','de la pestaña Sin formulario'];if(!k)return ['Sin anuncio identificado en el Excel',''];const a=ADN[k];if(!a)return ['Anuncio sin gasto en este sheet','ID '+k.replace('ag:','')];return [a.n,names[a.n]>1?'conjunto: '+a.s:'']};
-  keys.sort((p,o)=>c.ads[o].g-c.ads[p].g||c.ads[o].l-c.ads[p].l);
-  return keys.map((k)=>{const [a,b]=label(k);return '<tr><td>'+e(a)+adTag(k,ADST)+(b?'<small>'+e(b)+'</small>':'')+(varias?'<small>'+e(cm.n)+'</small>':'')+'</td>'+cells(c.ads[k])+'</tr>'}).join('')}).join('');
- tb.innerHTML=html||'<tr><td colspan="14">No hay datos en este rango.</td></tr>'}
+ const esp={sf:'Compradores sin formulario','':'Sin anuncio identificado en el Excel'};
+ const R=cjA.filas(LEAD.map((cm,i)=>C[i]&&{id:String(i),n:cm.n,ads:C[i].ads}).filter(Boolean),{cells,esp,nom:(k)=>ADN[k]&&ADN[k].s,sigue:(i)=>keep(['',+i,LEAD[+i].emb]),
+  ad:(k)=>k==='sf'?esp.sf+'<small>de la pestaña Sin formulario</small>':!k?esp['']:ADN[k]?e(ADN[k].n)+adTag(k,ADST):'Anuncio sin gasto en este sheet'+adTag(k,ADST)+'<small>ID '+e(k.replace('ag:',''))+'</small>'});
+ tb.innerHTML=R.n?R.html+'<tr class="t"><td>Total</td>'+cells(R.T)+'</tr>':'<tr><td colspan="14">No hay datos en este rango.</td></tr>'}
+const cjA=makeCj('secA',()=>render()),cjS=makeCj('secS',()=>render());
 $('act').addEventListener('click',()=>{ONLY=!ONLY;$('act').setAttribute('aria-pressed',String(ONLY));fillCp();render()});
 $('flt').addEventListener('input',render);$('flt').addEventListener('change',render);
 $('d2').addEventListener('change',()=>{$('d2').dataset.auto=$('d2').value===MAX?'1':'0'});
@@ -368,7 +403,7 @@ async function mergeMeta(r){try{const res=await fetch('/api/meta?days=4',{cache:
  const APIC=new Set(j.rows.map((x)=>x[1]));const fol={};const keep=[];for(let i=0;i<col.A.length;i++){const d=pDate(col.A[i]&&col.A[i][0]);const ad=col.D[i]&&col.D[i][0];const cn=col.C[i]&&col.C[i][0];if(d&&d>=j.since&&APIC.has(cn)){fol[d+'|'+ad]=pNum(col.K[i]&&col.K[i][0]);continue}keep.push(i)}
  const out={};keys.forEach((L)=>out[L]=keep.map((i)=>col[L][i]||['']));
  j.rows.forEach((x)=>{const f=x[7]||fol[x[0]+'|'+x[2]]||0;[x[0],x[1],x[2],x[3],x[4],x[5],x[6],f].forEach((v,k)=>out[keys[k]].push([v]))});
- keys.forEach((L)=>r['Datos Meta!'+L+'2:'+L]=out[L]);if(j.status&&Object.keys(j.status).length)Object.assign(EST,j.status);if(j.ads&&Object.keys(j.ads).length)ADST=j.ads;METAAT=Date.now();METAERR=''}
+ keys.forEach((L)=>r['Datos Meta!'+L+'2:'+L]=out[L]);if(j.status&&Object.keys(j.status).length)Object.assign(EST,j.status);if(j.ads&&Object.keys(j.ads).length)ADST=j.ads;Object.assign(CJN,j.conj);Object.assign(CJD,j.de);METAAT=Date.now();METAERR=''}
  catch(e){METAERR=String(e.message||e);METAAT=0}}
 function applyRaw(r){const rows=build(r);if(!rows.length)throw new Error('vacío');raw=r;ROWS=rows;SRC='live';setMax();fillCp();render();
  status(FAILED.length?'warn':'ok',(METAAT?'Gasto de Meta Ads en vivo ('+hm(METAAT)+'). ':'Gasto de Meta desde el sheet'+(METAERR?' ('+METAERR+')':'')+'. ')+(FAILED.length?'No se pudo leer '+FAILED.join(' ni ')+': se muestran sus últimos datos y se vuelve a intentar en 1 minuto.':'Leads de las webs y citas desde los Excel. Última lectura: '+hm(Date.now())+' (se vuelve a leer sola cada 10 minutos).'))}
@@ -385,7 +420,7 @@ function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={ADS:{},M:[],L:[],CI:null,ST:
  // Seguidores: Meta no los da por la API del token; llegan 1 vez al día a una pestaña del sheet de métricas, con el gasto de esa misma carga
  async function segs(){const v=await gvTry(c.segSheet,'A1:H');st.S=v.filter((r)=>r[0]&&r[2]).map((r)=>[pDate(r[0]),c.segCamp,String(r[2]).replace('ag:',''),pNum(r[4]),pNum(r[5])]);st.SAT=String((v[0]&&v[0][7])||'')}
  async function load(){
-  await Promise.all([c.segSheet?segs().then(()=>{st.SERR=''}).catch((e)=>{st.SERR=String(e.message||e)}):null,fetch('/api/cuenta?acc='+c.acc+'&since='+c.start,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);st.M=j.rows;st.ST=j.status||{};if(j.ads)st.ADS=j.ads;st.AT=Date.now();st.ERR='';if(j.currency&&j.currency!==st.cur){st.cur=j.currency;mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st.cur,minimumFractionDigits:2,maximumFractionDigits:2})}}).catch((e)=>{st.ERR=String(e.message||e)}),
+  await Promise.all([c.segSheet?segs().then(()=>{st.SERR=''}).catch((e)=>{st.SERR=String(e.message||e)}):null,fetch('/api/cuenta?acc='+c.acc+'&since='+c.start,{cache:'no-store'}).then(async(r)=>{const j=await r.json();if(!r.ok||!j.rows)throw new Error(j.error||r.status);st.M=j.rows;st.ST=j.status||{};if(j.ads)st.ADS=j.ads;Object.assign(CJN,j.conj);Object.assign(CJD,j.de);st.AT=Date.now();st.ERR='';if(j.currency&&j.currency!==st.cur){st.cur=j.currency;mf=new Intl.NumberFormat('de-DE',{style:'currency',currency:st.cur,minimumFractionDigits:2,maximumFractionDigits:2})}}).catch((e)=>{st.ERR=String(e.message||e)}),
    sheet().then((v)=>{st.L=v;st.LERR=''}).catch((e)=>{st.LERR=String(e.message||e)})]);
   st.M.forEach((r)=>{st.name[r[1]]=r[2];st.ad[r[3]]={n:r[4],s:r[5]}});
   st.MAX=[todayM()].concat(st.M.map((r)=>r[0])).reduce((m,d)=>d>m?d:m,c.start);$$('d1').max=st.MAX;$$('d2').max=st.MAX;
@@ -436,12 +471,13 @@ function makeAcct(c){const P=c.P,$$=(k)=>$(P+k),st={ADS:{},M:[],L:[],CI:null,ST:
    st.SAD=S.ads}else st.SAD={};
   $$('k').innerHTML=K.map(([l,v,sv,col,cv,pv,dir])=>'<div class="kc"><span>'+e(l)+'</span><b>'+e(v)+'</b>'+cs(cv,pv,dir)+spark(sv,col)+'</div>').join('')+ct0+nf0;
   $$('A').hidden=!st.F.size;if(!st.F.size)return;
-  const cells=(t,sg)=>'<td>'+money(t.g)+'</td><td>'+n(t.l)+'</td><td>'+money(q(t.g,t.l))+'</td>'+(c.venta?(st.CI?[t.a,t.s,t.v].map((v)=>'<td>'+n(v)+'</td>').join(''):'<td>Pendiente</td>'.repeat(3)):'')+'<td>'+n(t.k)+'</td><td>'+money(q(t.g,t.k))+'</td>'+(c.segSheet?'<td>'+(sg?n(sg.f):'—')+'</td><td>'+(sg?money(q(sg.g,sg.f)):'—')+'</td>':'');
+  const cells=(t,sg)=>{sg=sg||(t.xh?{g:t.xg,f:t.xf}:null);return '<td>'+money(t.g)+'</td><td>'+n(t.l)+'</td><td>'+money(q(t.g,t.l))+'</td>'+(c.venta?(st.CI?[t.a,t.s,t.v].map((v)=>'<td>'+n(v)+'</td>').join(''):'<td>Pendiente</td>'.repeat(3)):'')+'<td>'+n(t.k)+'</td><td>'+money(q(t.g,t.k))+'</td>'+(c.segSheet?'<td>'+(sg?n(sg.f):'—')+'</td><td>'+(sg?money(q(sg.g,sg.f)):'—')+'</td>':'')};
   const sgT=st.S.length&&st.F.has(c.segCamp)?Object.values(st.SAD).reduce((t,x)=>({g:t.g+x.g,f:t.f+x.f}),{g:0,f:0}):null;
-  const varias=Object.keys(A.C).length>1;
-  const html=Object.keys(A.C).map((cid)=>{const cc=A.C[cid];const keys=Object.keys(cc.ads).sort((x,y)=>cc.ads[y].g-cc.ads[x].g||cc.ads[y].l-cc.ads[x].l);
-   return keys.map((k)=>{const a=st.ad[k];return '<tr><td>'+(a?e(a.n)+adTag(k,st.ADS)+'<small>conjunto: '+e(a.s)+'</small>':k==='citas'?'Citas de la masterclass<small>sin anuncio identificado</small>':k?'Anuncio '+e(k)+adTag(k,st.ADS)+'<small>sin gasto en el rango</small>':'Sin anuncio identificado')+(varias?'<small>'+e(st.name[cid]||(cid?'Campaña '+cid:'Sin campaña identificada'))+'</small>':'')+'</td>'+cells(cc.ads[k],cid===c.segCamp?st.SAD[k]:null)+'</tr>'}).join('')}).join('');
-  $$('tab').querySelector('tbody').innerHTML=html+'<tr class="t"><td>Total</td>'+cells(T,sgT)+'</tr>'}
+  const esp={citas:'Citas de la masterclass','':'Sin anuncio identificado'};
+  const R=cj.filas(Object.keys(A.C).map((cid)=>{const ads=A.C[cid].ads;if(cid===c.segCamp)Object.keys(ads).forEach((k)=>{const f=st.SAD[k];if(f)ads[k]=Object.assign({},ads[k],{xh:1,xg:f.g,xf:f.f})});return {id:cid,n:st.name[cid]||(cid?'Campaña '+cid:'Sin campaña identificada'),ads}}),
+   {cells,esp,nom:(k)=>st.ad[k]&&st.ad[k].s,sigue:(i)=>st.F.has(i),ad:(k)=>{const a=st.ad[k];return a?e(a.n)+adTag(k,st.ADS):k==='citas'?esp.citas+'<small>sin anuncio identificado</small>':k?'Anuncio '+e(k)+adTag(k,st.ADS)+'<small>sin gasto en el rango</small>':esp['']}});
+  $$('tab').querySelector('tbody').innerHTML=R.html+'<tr class="t"><td>Total</td>'+(R.filtro?cells(Object.assign({g:0,l:0,f:0,k:0,a:0,s:0,v:0},R.T)):cells(T,sgT))+'</tr>'}
+ const cj=makeCj(P+'A',()=>render());
  $$('p').addEventListener('change',(ev)=>{const t=ev.target;if(t.type!=='checkbox')return;t.checked?st.F.add(t.value):st.F.delete(t.value);fill();render()});
  $$('p').addEventListener('click',(ev)=>{if(!ev.target.hasAttribute('data-clr'))return;ev.preventDefault();st.F.clear();fill();render()});
  $$('per').addEventListener('change',()=>{const p=$$('per').value;if(p==='custom')return;const [a,b]=presetRange(p,c.start,st.MAX);$$('d1').value=a;$$('d2').value=b;render()});

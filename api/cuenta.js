@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
   const since = /^\d{4}-\d{2}-\d{2}$/.test(req.query.since || '') ? req.query.since : '2026-11-01';
   const until = new Date().toISOString().slice(0, 10);
   const rows = [], status = {};
-  let ads = {};
+  let E = {};
   let currency = 'EUR';
   try {
     const a = await (await fetch(`https://graph.facebook.com/${V}/act_${ACC}?fields=currency&access_token=${encodeURIComponent(token)}`)).json();
@@ -50,10 +50,10 @@ module.exports = async (req, res) => {
     const c = await (await fetch(`https://graph.facebook.com/${V}/act_${ACC}/campaigns?${q}`)).json();
     if (c.error) throw new Error(c.error.message);
     (c.data || []).forEach((x) => { status[x.id] = x.effective_status === 'ACTIVE' ? 'Activa' : 'Apagada'; });
-    ads = await estadoAnuncios(ACC, token);
+    E = await estadoAnuncios(ACC, token);
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) }); return;
   }
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-  res.status(200).json({ since, at: new Date().toISOString(), currency, rows, status, ads });
+  res.status(200).json({ since, at: new Date().toISOString(), currency, rows, status, ads: E.ads, de: E.de, conj: E.conj });
 };

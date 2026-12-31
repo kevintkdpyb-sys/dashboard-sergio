@@ -252,7 +252,7 @@ function makeCj(sec,redraw){const S=$(sec),h=S.querySelector('h2'),box0=S.queryS
   camps.forEach((c)=>{const porN={},ids=Object.keys(c.ads);c.de={};
    ids.forEach((k)=>{const i=CJD[k.replace('ag:','')];if(i&&CJN[i])porN[CJN[i][0]]=i});
    ids.forEach((k)=>{let i=CJD[k.replace('ag:','')],nm='',es='';
-    if(i&&CJN[i]){[nm,es]=CJN[i]}else if(o.esp&&o.esp[k]){i=c.id+'|'+k;nm=o.esp[k]}else{nm=o.nom(k)||'';i=nm&&porN[nm]||c.id+'|'+nm;if(CJN[i])es=CJN[i][1];else if(!nm)nm='Sin conjunto identificado'}
+    if(i&&CJN[i]){[nm,es]=CJN[i]}else if(k&&o.esp&&o.esp[k]){i=c.id+'|'+k;nm=o.esp[k]}else{nm=o.nom(k)||'';i=nm&&porN[nm]||c.id+'|'+nm;if(CJN[i])es=CJN[i][1];else if(!nm)nm='Sin conjunto identificado'}
     c.de[k]=i;const x=O.get(i)||O.set(i,{n:nm,e:es,c:c.id,cn:c.n,t:{},ads:0}).get(i);addTo(x.t,c.ads[k]);if(/\d{8,}/.test(k))x.ads++})});
   st.F.forEach((v,k)=>{if(O.has(k))st.F.set(k,O.get(k));else if(!v||!o.sigue(v.c))st.F.delete(k)});
   const orden=(a,b)=>(b.g-a.g)||((b.l||b.f||0)-(a.l||a.f||0)),T={};let html;
